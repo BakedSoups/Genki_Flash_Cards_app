@@ -23,6 +23,14 @@
             <select id="lesson" aria-label="Choose a lesson"></select>
           </div>
 
+          <div class="setup-field" id="kanji-study-mode-field" hidden>
+            <label for="kanji-study-mode">Kanji practice</label>
+            <select id="kanji-study-mode" aria-label="Choose kanji practice mode">
+              <option value="words">Whole words</option>
+              <option value="characters">Individual kanji</option>
+            </select>
+          </div>
+
           <fieldset id="oral-parts" hidden>
             <legend>Choose oral test parts</legend>
             <label><input type="checkbox" value="1" checked> Part 1: Introduction and family (12)</label>
@@ -211,6 +219,6 @@
     <script src="/static/sentence-practice.js?v=3"></script>
     <script src="/static/handwriting.js?v=1"></script>
     <script src="/static/sentence-guide.js?v=2"></script>
-    <script src="/static/app.js?v=92"></script>
+    <script src="/static/app.js?v=94"></script>
   </body>
 </html>

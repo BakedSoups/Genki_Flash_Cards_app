@@ -32,6 +32,8 @@ const modeHelp = document.querySelector("#mode-help");
 const directionSelect = document.querySelector("#direction");
 const directionOptions = [...directionSelect.options];
 const wordSetSelect = document.querySelector("#word-set");
+const kanjiStudyModeField = document.querySelector("#kanji-study-mode-field");
+const kanjiStudyModeSelect = document.querySelector("#kanji-study-mode");
 const loopsSelect = document.querySelector("#loops");
 const shuffleSelect = document.querySelector("#shuffle");
 const oralParts = document.querySelector("#oral-parts");
@@ -99,6 +101,35 @@ const lessonUrl = filename => staticSite
   ? (filename ? `/data/${encodeURIComponent(filename)}.json` : "/data/lessons.json")
   : (filename ? `/api/lessons/${encodeURIComponent(filename)}` : "/api/lessons");
 
+const lesson11IndividualKanji = [
+  ["明", "bright", "あか"], ["病", "illness", "びょう"], ["院", "institution; hospital", "いん"],
+  ["気", "spirit; energy", "き"], ["映", "reflect; project", "えい"], ["画", "picture; drawing", "が"],
+  ["歌", "song; sing", "うた"], ["川", "river", "かわ"], ["口", "mouth", "ぐち"],
+  ["市", "city", "し"], ["所", "place", "ところ"], ["勉", "make an effort", "べん"],
+  ["強", "strong", "きょう"], ["有", "have; exist", "ゆう"], ["名", "name", "めい"],
+  ["旅", "travel", "りょ"], ["行", "go", "こう"],
+].map(([romaji, meaning, kana]) => ({ romaji, meaning, kana, kind: "kanji" }));
+
+const lesson10IndividualKanji = [
+  ["季", "season", "き"], ["節", "season; section", "せつ"], ["春", "spring", "はる"], ["秋", "fall", "あき"],
+  ["牛", "cow", "ぎゅう"], ["乳", "milk", "にゅう"], ["天", "heaven; sky", "てん"], ["料", "fee; material", "りょう"],
+  ["理", "reason; manage", "り"], ["野", "field", "や"], ["球", "ball", "きゅう"], ["医", "medicine", "い"],
+  ["者", "person", "しゃ"], ["金", "money", "かね"], ["持", "hold", "も"], ["顔", "face", "かお"],
+  ["年", "year", "とし"], ["上", "up; above", "うえ"], ["駅", "station", "えき"], ["新", "new", "しん"],
+  ["幹", "tree trunk; main", "かん"], ["線", "line", "せん"], ["地", "ground", "ち"], ["下", "down; below", "か"],
+  ["鉄", "iron", "てつ"], ["船", "ship", "ふね"], ["飛", "fly", "ひ"], ["行", "go", "こう"],
+  ["機", "machine", "き"], ["予", "beforehand", "よ"], ["約", "promise; about", "やく"], ["動", "move", "どう"],
+  ["物", "thing", "ぶつ"], ["園", "garden", "えん"], ["時", "time", "じ"], ["間", "interval", "かん"],
+  ["世", "world; generation", "せ"], ["界", "world; boundary", "かい"], ["美", "beauty", "び"], ["容", "contain; appearance", "よう"],
+  ["院", "institution", "いん"], ["手", "hand", "て"], ["袋", "bag", "ぶくろ"], ["生", "life", "せい"],
+  ["活", "life; living", "かつ"], ["今", "now", "こ"],
+].map(([romaji, meaning, kana]) => ({ romaji, meaning, kana, kind: "kanji" }));
+
+const individualKanjiDecks = {
+  "lesson10-kanji-vocabulary.csv": lesson10IndividualKanji,
+  "lesson11-kanji-vocabulary.csv": lesson11IndividualKanji,
+};
+
 let sentenceCorrectTokens = 0;
 let sentenceTotalTokens = 0;
 let sourceCards = [];
@@ -127,7 +158,7 @@ let fullHintUsedForCurrent = false;
 function saveSettings() {
   try {
     const settings = Object.fromEntries(
-      [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect].map(select => [select.id, select.value])
+      [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect].map(select => [select.id, select.value])
     );
     settings.grammarParts = selectedGrammarParts();
     settings.oralParts = selectedOralParts();
@@ -149,7 +180,7 @@ function restoreSettings() {
     familyChecks.forEach(input => { input.checked = Array.isArray(settings.familyTopics)
       ? familyParent.checked && settings.familyTopics.includes(input.value) : familyParent.checked; });
     syncFamilyParent();
-    [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect].forEach(select => {
+    [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect].forEach(select => {
       if ([...select.options].some(option => option.value === settings[select.id])) {
         select.value = settings[select.id];
       }
@@ -190,6 +221,9 @@ function restoreShuffle() {
 
 function selectLessonDirection() {
   grammarParts.hidden = lessonSelect.value !== "lesson9-10-grammar.json";
+  const kanjiDeck = individualKanjiDecks[lessonSelect.value];
+  const isIndividualKanji = Boolean(kanjiDeck) && kanjiStudyModeSelect.value === "characters";
+  kanjiStudyModeField.hidden = !kanjiDeck;
   document.querySelector("#furigana-setting").hidden = lessonSelect.value !== "lesson9-10-grammar.json";
   restoreShuffle();
   const isVocabulary = ["midterm-vocabulary.json", "lesson9-10-quiz-vocab.json"].includes(lessonSelect.value);
@@ -199,7 +233,7 @@ function selectLessonDirection() {
   const previousDirection = directionSelect.value;
   directionSelect.replaceChildren(...directionOptions.filter(option =>
     (isVocabulary ? ["english-romaji", "meaning-choice"].includes(option.value) : option.value !== "meaning-choice") &&
-    (!["lesson5.csv", "lesson6.csv", "lesson7-kanji.csv", "lesson9-kanji.csv"].includes(lessonSelect.value) || ["kanji-romaji", "kanji-readings", "kanji-english", "english-romaji", "kana-romaji", "kanji-writing"].includes(option.value))
+    (!["lesson5.csv", "lesson6.csv", "lesson7-kanji.csv", "lesson9-kanji.csv"].includes(lessonSelect.value) && !isIndividualKanji || ["kanji-romaji", "kanji-readings", "kanji-english", "english-romaji", "kana-romaji", "kanji-writing"].includes(option.value))
   ));
   directionSelect.value = [...directionSelect.options].some(option => option.value === previousDirection) ? previousDirection : "english-romaji";
   directionSelect.disabled = ["lesson9-10-grammar.json", "midterm-oral.csv","learn-kanji.csv", "learn-katakana.csv", "lesson7-sentences.csv", "lesson8-sentences.csv", "midterm-part2.csv", "lesson8-letter.csv", "lesson8-routine.csv", "lesson8-skills.csv", "lesson8-clothing.csv", "midterm-directions.csv", "lesson8-review.json", "lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value);
@@ -211,9 +245,9 @@ function selectLessonDirection() {
     directionSelect.value = "kanji-romaji";
   } else if (lessonSelect.value === "learn-katakana.csv") {
     directionSelect.value = "katakana-romaji";
-  } else if (["lesson4.csv", "lesson5.csv", "lesson6.csv", "lesson7-kanji.csv", "lesson9-kanji.csv"].includes(lessonSelect.value)) {
+  } else if (["lesson4.csv", "lesson5.csv", "lesson6.csv", "lesson7-kanji.csv", "lesson9-kanji.csv"].includes(lessonSelect.value) || isIndividualKanji) {
     directionSelect.value = "kanji-readings";
-  } else if (["lesson4-2.csv", "lesson9-kanji-vocabulary.csv"].includes(lessonSelect.value)) {
+  } else if (["lesson4-2.csv", "lesson9-kanji-vocabulary.csv", "lesson10-kanji-vocabulary.csv", "lesson11-kanji-vocabulary.csv"].includes(lessonSelect.value)) {
     directionSelect.value = "kanji-word-romaji";
   } else if (directionSelect.value.startsWith("kanji-") || directionSelect.value === "katakana-romaji") {
     directionSelect.value = "english-romaji";
@@ -803,6 +837,9 @@ async function startLesson() {
     const response = await fetch(lessonUrl(lessonSelect.value));
     if (!response.ok) throw new Error((await response.json()).error || "Could not load lesson");
     sourceCards = await response.json();
+    if (individualKanjiDecks[lessonSelect.value] && kanjiStudyModeSelect.value === "characters") {
+      sourceCards = individualKanjiDecks[lessonSelect.value].map(card => ({ ...card }));
+    }
     choicePool = sourceCards.slice();
     if (lessonSelect.value === "lesson9-10-grammar.json") {
       const selected = selectedGrammarParts();
@@ -1297,6 +1334,10 @@ lessonSelect.addEventListener("change", () => {
   selectLessonDirection();
   renderHistory();
 });
+kanjiStudyModeSelect.addEventListener("change", () => {
+  selectLessonDirection();
+  renderHistory();
+});
 directionSelect.addEventListener("change", () => {
   try {
     window.localStorage.setItem(`kotoba-cards:direction:${lessonSelect.value}`, directionSelect.value);
@@ -1347,7 +1388,7 @@ shuffleSelect.addEventListener("change", () => {
   } catch { /* Practice still works without storage. */ }
 });
 
-[modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect].forEach(select => {
+[modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect].forEach(select => {
   select.addEventListener("change", saveSettings);
 });
 document.querySelector("#history-storage-note").hidden = !staticSite;
