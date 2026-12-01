@@ -102,27 +102,20 @@ const lessonUrl = filename => staticSite
   : (filename ? `/api/lessons/${encodeURIComponent(filename)}` : "/api/lessons");
 
 const lesson11IndividualKanji = [
-  ["明", "bright", "あか"], ["病", "illness", "びょう"], ["院", "institution; hospital", "いん"],
-  ["気", "spirit; energy", "き"], ["映", "reflect; project", "えい"], ["画", "picture; drawing", "が"],
-  ["歌", "song; sing", "うた"], ["川", "river", "かわ"], ["口", "mouth", "ぐち"],
-  ["市", "city", "し"], ["所", "place", "ところ"], ["勉", "make an effort", "べん"],
-  ["強", "strong", "きょう"], ["有", "have; exist", "ゆう"], ["名", "name", "めい"],
-  ["旅", "travel", "りょ"], ["行", "go", "こう"],
+  ["手", "hand", "しゅ|て"], ["紙", "paper", "がみ"], ["好", "like; favorite", "す"],
+  ["近", "near", "きん|ちか"], ["明", "bright", "めい|あか"], ["病", "ill; sick", "びょう"],
+  ["院", "institution", "いん"], ["映", "reflect; project", "えい"], ["画", "picture", "が"],
+  ["歌", "song; sing", "か|うた"], ["市", "city", "し"], ["所", "place", "じょ|ところ"],
+  ["勉", "make an effort", "べん"], ["強", "strong", "きょう"],
+  ["有", "have; exist", "ゆう"], ["旅", "travel", "りょ"],
 ].map(([romaji, meaning, kana]) => ({ romaji, meaning, kana, kind: "kanji" }));
 
 const lesson10IndividualKanji = [
-  ["季", "season", "き"], ["節", "season; section", "せつ"], ["春", "spring", "はる"], ["秋", "fall", "あき"],
-  ["牛", "cow", "ぎゅう"], ["乳", "milk", "にゅう"], ["天", "heaven; sky", "てん"], ["料", "fee; material", "りょう"],
-  ["理", "reason; manage", "り"], ["野", "field", "や"], ["球", "ball", "きゅう"], ["医", "medicine", "い"],
-  ["者", "person", "しゃ"], ["金", "money", "かね"], ["持", "hold", "も"], ["顔", "face", "かお"],
-  ["年", "year", "とし"], ["上", "up; above", "うえ"], ["駅", "station", "えき"], ["新", "new", "しん"],
-  ["幹", "tree trunk; main", "かん"], ["線", "line", "せん"], ["地", "ground", "ち"], ["下", "down; below", "か"],
-  ["鉄", "iron", "てつ"], ["船", "ship", "ふね"], ["飛", "fly", "ひ"], ["行", "go", "こう"],
-  ["機", "machine", "き"], ["予", "beforehand", "よ"], ["約", "promise; about", "やく"], ["動", "move", "どう"],
-  ["物", "thing", "ぶつ"], ["園", "garden", "えん"], ["時", "time", "じ"], ["間", "interval", "かん"],
-  ["世", "world; generation", "せ"], ["界", "world; boundary", "かい"], ["美", "beauty", "び"], ["容", "contain; appearance", "よう"],
-  ["院", "institution", "いん"], ["手", "hand", "て"], ["袋", "bag", "ぶくろ"], ["生", "life", "せい"],
-  ["活", "life; living", "かつ"], ["今", "now", "こ"],
+  ["住", "live; reside", "す"], ["正", "correct", "しゅう"], ["年", "year", "ねん|とし"],
+  ["売", "sell", "う"], ["買", "buy", "か"], ["町", "town", "まち"],
+  ["長", "long", "なが"], ["道", "road; way", "みち"], ["雪", "snow", "ゆき"],
+  ["立", "stand", "た"], ["自", "self", "じ"], ["夜", "night", "よる"],
+  ["朝", "morning", "あさ"], ["持", "hold", "も"],
 ].map(([romaji, meaning, kana]) => ({ romaji, meaning, kana, kind: "kanji" }));
 
 const individualKanjiDecks = {

@@ -5,10 +5,11 @@ A lightweight Japanese flashcard web app powered by Python.
 ## Features
 
 - **Lesson 10 Kanji Vocabulary** includes 24 Lesson 10 words that use kanji.
-  It can quiz whole words or the individual characters in those words.
+  Its individual-kanji mode focuses on the 14 most recently learned characters.
 
 - **Lesson 11 Kanji Vocabulary** practices 11 supplied words in kanji, with
-  hiragana readings and English meanings.
+  hiragana readings and English meanings. Its individual-kanji mode follows
+  the 16 characters and highlighted readings from the Lesson 11 kanji pages.
 
 - **Lesson 12-02 Vocabulary** adds 23 words and expressions from page 275,
   using keyboard-friendly romaji with doubled vowels.
