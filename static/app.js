@@ -39,7 +39,52 @@ const shuffleSelect = document.querySelector("#shuffle");
 const oralParts = document.querySelector("#oral-parts");
 const oralChecks = [...oralParts.querySelectorAll("input")];
 const selectedOralParts = () => oralChecks.filter(input => input.checked).map(input => input.value);
+const oralPracticeModeField = document.querySelector("#oral-practice-mode-field");
+const oralPracticeModeSelect = document.querySelector("#oral-practice-mode");
 const oralPartNumber = card => card.topic?.startsWith("Part 3") ? "3" : card.topic?.startsWith("Part 2") ? "2" : "1";
+const oralLessonParts = {
+  "midterm-oral.csv": [
+    { value: "1", label: "Part 1: Introduction and family (12)", group: "Part 1 — Introduction and family" },
+    { value: "2", label: "Part 2: Japanese study (2)", group: "Part 2 — Japanese study" },
+    { value: "3", label: "Part 3: Restaurant and teacher questions (12)", group: "Part 3 — Restaurant" },
+  ],
+  "final-oral.csv": [
+    { value: "1", label: "Part 1: Doctor and patient (7)", group: "Part 1 — Doctor and patient" },
+    { value: "2", label: "Part 2: Hometown and winter break (6)", group: "Part 2 — Hometown and winter break" },
+    { value: "3", label: "Part 3: Food preferences (5)", group: "Part 3 — Food preferences" },
+    { value: "4", label: "Part 4: Japanese food project (11)", group: "Part 4 — Japanese food project" },
+    { value: "5", label: "Part 5: Part-time jobs and future career (4)", group: "Part 5 — Part-time jobs and future career" },
+  ],
+};
+const isOralLesson = filename => Object.hasOwn(oralLessonParts, filename);
+const finalOralVocabulary = [
+  ["すき", "favorite; liked", "suki"], ["にほんりょうり", "Japanese food", "nihon ryouri"],
+  ["ちらし", "chirashi sushi", "chirashi"], ["いつ", "when", "itsu"], ["はじめて", "for the first time", "hajimete"],
+  ["たべる", "to eat", "taberu"], ["しょうがくせい", "elementary-school student", "shougakusei"],
+  ["とき", "time; when", "toki"], ["アメリカ", "America", "amerika"], ["おかあさん", "mother", "okaasan"],
+  ["つくる", "to make", "tsukuru"], ["いいえ", "no", "iie"], ["ちいさい", "small", "chiisai"],
+  ["レストラン", "restaurant", "resutoran"], ["ざいりょう", "ingredients", "zairyou"], ["さしみ", "sashimi", "sashimi"],
+  ["ごはん", "rice; meal", "gohan"], ["しんせん", "fresh", "shinsen"], ["おいしい", "delicious", "oishii"],
+  ["おもう", "to think", "omou"], ["つぎに", "next", "tsugi ni"], ["もうひとつ", "another one", "mou hitotsu"],
+  ["しょうかいする", "to introduce", "shoukai suru"], ["めんたいこ", "spicy pollock roe", "mentaiko"],
+  ["パスタ", "pasta", "pasuta"], ["スケトウダラ", "pollock", "suketoudara"], ["たまご", "egg; roe", "tamago"],
+  ["スパゲッティ", "spaghetti", "supagetti"], ["もう", "already", "mou"], ["からい", "spicy", "karai"],
+  ["クッキングビデオ", "cooking video", "kukkingu bideo"], ["みる", "to watch; see", "miru"],
+  ["このひと", "this person", "kono hito"], ["やさしい", "kind; nice", "yasashii"],
+  ["りょうり", "cooking", "ryouri"], ["じょうず", "skilled; good at", "jouzu"],
+].map(([kana, meaning, romaji]) => ({ kana, meaning, romaji, group: "Part 4 — Japanese food project", oralPart: "4" }));
+function configureOralParts() {
+  const parts = oralLessonParts[lessonSelect.value] || [];
+  oralChecks.forEach((input, index) => {
+    const part = parts[index];
+    const label = input.closest("label");
+    label.hidden = !part;
+    if (part) {
+      input.value = part.value;
+      label.replaceChildren(input, document.createTextNode(` ${part.label}`));
+    }
+  });
+}
 const grammarParts = document.querySelector("#grammar-parts");
 const grammarChecks = [...grammarParts.querySelectorAll("input")];
 const selectedGrammarParts = () => grammarChecks.filter(input => input.checked).map(input => input.value);
@@ -151,7 +196,7 @@ let fullHintUsedForCurrent = false;
 function saveSettings() {
   try {
     const settings = Object.fromEntries(
-      [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect].map(select => [select.id, select.value])
+      [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect].map(select => [select.id, select.value])
     );
     settings.grammarParts = selectedGrammarParts();
     settings.oralParts = selectedOralParts();
@@ -173,7 +218,7 @@ function restoreSettings() {
     familyChecks.forEach(input => { input.checked = Array.isArray(settings.familyTopics)
       ? familyParent.checked && settings.familyTopics.includes(input.value) : familyParent.checked; });
     syncFamilyParent();
-    [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect].forEach(select => {
+    [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect].forEach(select => {
       if ([...select.options].some(option => option.value === settings[select.id])) {
         select.value = settings[select.id];
       }
@@ -202,7 +247,7 @@ function saveLessonSelection(lesson) {
 }
 
 function restoreShuffle() {
-  const oral = lessonSelect.value === "midterm-oral.csv";
+  const oral = isOralLesson(lessonSelect.value);
   let saved = null;
   try {
     saved = localStorage.getItem(`kotoba-cards:shuffle:${lessonSelect.value}`);
@@ -222,17 +267,19 @@ function selectLessonDirection() {
   const isVocabulary = ["midterm-vocabulary.json", "lesson9-10-quiz-vocab.json"].includes(lessonSelect.value);
   const isReview = ["lesson8-review.json", "midterm-part2.csv"].includes(lessonSelect.value);
   reviewParts.hidden = !isReview;
-  oralParts.hidden = lessonSelect.value !== "midterm-oral.csv";
+  configureOralParts();
+  oralParts.hidden = !isOralLesson(lessonSelect.value);
+  oralPracticeModeField.hidden = lessonSelect.value !== "final-oral.csv";
   const previousDirection = directionSelect.value;
   directionSelect.replaceChildren(...directionOptions.filter(option =>
     (isVocabulary ? ["english-romaji", "meaning-choice"].includes(option.value) : option.value !== "meaning-choice") &&
     (!["lesson5.csv", "lesson6.csv", "lesson7-kanji.csv", "lesson9-kanji.csv"].includes(lessonSelect.value) && !isIndividualKanji || ["kanji-romaji", "kanji-readings", "kanji-english", "english-romaji", "kana-romaji", "kanji-writing"].includes(option.value))
   ));
   directionSelect.value = [...directionSelect.options].some(option => option.value === previousDirection) ? previousDirection : "english-romaji";
-  directionSelect.disabled = ["lesson9-10-grammar.json", "midterm-oral.csv","learn-kanji.csv", "learn-katakana.csv", "lesson7-sentences.csv", "lesson8-sentences.csv", "midterm-part2.csv", "lesson8-letter.csv", "lesson8-routine.csv", "lesson8-skills.csv", "lesson8-clothing.csv", "midterm-directions.csv", "lesson8-review.json", "lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value);
+  directionSelect.disabled = ["lesson9-10-grammar.json", "midterm-oral.csv", "final-oral.csv", "learn-kanji.csv", "learn-katakana.csv", "lesson7-sentences.csv", "lesson8-sentences.csv", "midterm-part2.csv", "lesson8-letter.csv", "lesson8-routine.csv", "lesson8-skills.csv", "lesson8-clothing.csv", "midterm-directions.csv", "lesson8-review.json", "lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value);
   if (["lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value)) {
     directionSelect.value = "english-romaji";
-  } else if (["lesson9-10-grammar.json", "midterm-oral.csv", "lesson7-sentences.csv", "lesson8-sentences.csv", "midterm-part2.csv", "lesson8-letter.csv", "lesson8-routine.csv", "lesson8-skills.csv", "lesson8-clothing.csv", "midterm-directions.csv", "lesson8-review.json"].includes(lessonSelect.value)) {
+  } else if (["lesson9-10-grammar.json", "lesson7-sentences.csv", "lesson8-sentences.csv", "midterm-part2.csv", "lesson8-letter.csv", "lesson8-routine.csv", "lesson8-skills.csv", "lesson8-clothing.csv", "midterm-directions.csv", "lesson8-review.json"].includes(lessonSelect.value) || isOralLesson(lessonSelect.value)) {
     directionSelect.value = "english-romaji";
   } else if (lessonSelect.value === "learn-kanji.csv") {
     directionSelect.value = "kanji-romaji";
@@ -487,7 +534,7 @@ function renderCard() {
   const original = document.querySelector("#sentence-original");
   original.hidden = !(card.original || card.context);
   renderWithReadings(original, card.original || card.context || "", card);
-  const oralQuestion = lessonSelect.value === "midterm-oral.csv" && Boolean(card.original);
+  const oralQuestion = isOralLesson(lessonSelect.value) && Boolean(card.original);
   document.querySelector(".card").classList.toggle("oral-question", oralQuestion);
   if (oralQuestion) {
     original.textContent = card.prompt;
@@ -839,12 +886,17 @@ async function startLesson() {
       if (!selected.length) throw new Error("Select at least one grammar quiz section.");
       sourceCards = filterGrammarParts(sourceCards, selected);
     }
-    if (lessonSelect.value === "midterm-oral.csv") {
+    if (isOralLesson(lessonSelect.value)) {
       const selected = selectedOralParts();
       if (!selected.length) throw new Error("Select at least one oral test part.");
-      const names = {"1": "Part 1 — Introduction and family", "2": "Part 2 — Japanese study", "3": "Part 3 — Restaurant"};
+      const names = Object.fromEntries((oralLessonParts[lessonSelect.value] || []).map(part => [part.value, part.group]));
       sourceCards = sourceCards.filter(card => selected.includes(oralPartNumber(card)))
         .map(card => ({...card, group: names[oralPartNumber(card)]}));
+      if (lessonSelect.value === "final-oral.csv" && oralPracticeModeSelect.value === "vocabulary") {
+        sourceCards = finalOralVocabulary.filter(card => selected.includes(card.oralPart)).map(card => ({ ...card }));
+        if (!sourceCards.length) throw new Error("Vocabulary prep is currently available for Part 4. Select Part 4 to practice its words.");
+        choicePool = sourceCards.slice();
+      }
     }
     if (["lesson8-review.json", "midterm-part2.csv"].includes(lessonSelect.value)) {
       const selected = selectedReviewGroups();
@@ -863,7 +915,7 @@ async function startLesson() {
     targetLoops = Number(loopsSelect.value);
     studyMode = modeSelect.value === "most-wrong" ? "removal" : modeSelect.value;
     direction = studyMode === "cram" ? "english-romaji" : directionSelect.value;
-    sequentialOral = lessonSelect.value === "midterm-oral.csv" && shuffleSelect.value === "no";
+    sequentialOral = isOralLesson(lessonSelect.value) && shuffleSelect.value === "no";
     if (direction === "kanji-writing") {
       sourceCards = sourceCards.filter(card => card.kind === "kanji");
       if (!sourceCards.length) throw new Error("Choose a single-kanji lesson for handwriting practice.");
@@ -1381,7 +1433,7 @@ shuffleSelect.addEventListener("change", () => {
   } catch { /* Practice still works without storage. */ }
 });
 
-[modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect].forEach(select => {
+[modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect].forEach(select => {
   select.addEventListener("change", saveSettings);
 });
 document.querySelector("#history-storage-note").hidden = !staticSite;

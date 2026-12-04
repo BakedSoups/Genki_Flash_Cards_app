@@ -32,13 +32,23 @@
           </div>
 
           <fieldset id="oral-parts" hidden>
-            <legend>Choose oral test parts</legend>
+            <legend>Choose oral review parts</legend>
             <label><input type="checkbox" value="1" checked> Part 1: Introduction and family (12)</label>
             <label><input type="checkbox" value="2" checked> Part 2: Japanese study (2)</label>
             <label><input type="checkbox" value="3" checked> Part 3: Restaurant and teacher questions (12)</label>
+            <label><input type="checkbox" value="4" checked> Part 4</label>
+            <label><input type="checkbox" value="5" checked> Part 5</label>
             <div class="review-selection-actions"><button id="oral-all" type="button">Select all</button><button id="oral-none" type="button">Clear all</button></div>
             <p class="setup-help">Practice selected parts in order, or choose Shuffle: Yes for random practice.</p>
           </fieldset>
+
+          <div class="setup-field" id="oral-practice-mode-field" hidden>
+            <label for="oral-practice-mode">Final oral practice</label>
+            <select id="oral-practice-mode" aria-label="Choose Final Oral Review practice type">
+              <option value="responses">Full responses</option>
+              <option value="vocabulary">Vocabulary only</option>
+            </select>
+          </div>
 
           <fieldset id="grammar-parts" hidden>
             <legend>Choose grammar quiz sections</legend>
@@ -219,6 +229,6 @@
     <script src="/static/sentence-practice.js?v=3"></script>
     <script src="/static/handwriting.js?v=1"></script>
     <script src="/static/sentence-guide.js?v=2"></script>
-    <script src="/static/app.js?v=94"></script>
+    <script src="/static/app.js?v=99"></script>
   </body>
 </html>
