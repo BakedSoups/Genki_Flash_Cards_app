@@ -184,7 +184,7 @@ const finalOralQuestions = {
   "Kono hito wa yasashikute, ryouri ga jouzu da to omoimashita.": "クッキングビデオを見て、どう思いましたか。",
   "Hai, shita koto ga arimasu.": "アルバイトをしたことがありますか。",
   "Ookurando de kensetsu no shigoto o shimashita.": "じゃあ、どこで、何をしましたか。",
-  "Kouji no shigoto wa muzukashikatta desu ga, omoshirokatta desu.": "どうでしたか。",
+  "Kensetsu no shigoto wa muzukashikatta desu ga, omoshirokatta desu.": "どうでしたか。",
   "Puroguramingu ga suki na node, enjinia ni naritai desu.": "しょうらいどんな仕事をしたいですか。それはどうしてですか。",
 };
 const finalOralQuestionTranslations = {
@@ -215,7 +215,7 @@ const finalOralQuestionTranslations = {
   "Kono hito wa yasashikute, ryouri ga jouzu da to omoimashita.": "What did you think of the cooking video?",
   "Hai, shita koto ga arimasu.": "Have you ever worked a part-time job?",
   "Ookurando de kensetsu no shigoto o shimashita.": "Where did you work, and what did you do?",
-  "Kouji no shigoto wa muzukashikatta desu ga, omoshirokatta desu.": "How was it?",
+  "Kensetsu no shigoto wa muzukashikatta desu ga, omoshirokatta desu.": "How was it?",
   "Puroguramingu ga suki na node, enjinia ni naritai desu.": "What job do you want in the future, and why?",
 };
 const finalOralQuestionHelp = {
@@ -279,7 +279,7 @@ const finalOralQuestionHelp = {
     romaji: "Jaa, doko de, nani o shimashita ka?",
     tokens: [["じゃあ", "jaa", "well then"], ["どこで", "doko de", "where"], ["何を", "nani o", "what (object)"], ["しましたか", "shimashita ka", "did you do?"]],
   },
-  "Kouji no shigoto wa muzukashikatta desu ga, omoshirokatta desu.": {
+  "Kensetsu no shigoto wa muzukashikatta desu ga, omoshirokatta desu.": {
     romaji: "Dou deshita ka?",
     tokens: [["どう", "dou", "how"], ["でしたか", "deshita ka", "was it? (polite past question)"]],
   },
