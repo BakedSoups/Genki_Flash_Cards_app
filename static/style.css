@@ -130,6 +130,11 @@ select { border: 1px solid #c9c9c5; border-radius: 10px; padding: 9px 30px 9px 1
 .verb-breakdown h3 { margin: 0 0 10px; font-size: 1.05rem; }
 .verb-detail { padding: 14px; margin-top: 10px; border: 1px solid #dededb; border-radius: 12px; background: #f7f7f5; }
 .verb-detail p { margin: 4px 0; }
+.question-token-list { display: grid; gap: 6px; margin-top: 10px; }
+.question-token { display: grid; grid-template-columns: minmax(72px, auto) minmax(90px, auto) 1fr; gap: 8px; align-items: baseline; padding: 8px 10px; border-radius: 8px; background: #f0f4ee; }
+.question-token strong { color: #14532d; font-size: 1.15rem; }
+.question-token span { color: #555; }
+@media (max-width: 560px) { .question-token { grid-template-columns: 1fr 1fr; } .question-token span:last-child { grid-column: 1 / -1; } }
 .card > *, #correction, .verb-breakdown { min-width: 0; max-width: 100%; }
 @media (max-width: 560px) {
   .card form > * { width: 100%; max-width: 100%; }

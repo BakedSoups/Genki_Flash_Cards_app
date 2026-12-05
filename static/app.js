@@ -41,7 +41,7 @@ const oralChecks = [...oralParts.querySelectorAll("input")];
 const selectedOralParts = () => oralChecks.filter(input => input.checked).map(input => input.value);
 const oralPracticeModeField = document.querySelector("#oral-practice-mode-field");
 const oralPracticeModeSelect = document.querySelector("#oral-practice-mode");
-const oralPartNumber = card => card.topic?.startsWith("Part 3") ? "3" : card.topic?.startsWith("Part 2") ? "2" : "1";
+const oralPartNumber = card => card.topic?.match(/^Part (\d+)\b/)?.[1] || "1";
 const oralLessonParts = {
   "midterm-oral.csv": [
     { value: "1", label: "Part 1: Introduction and family (12)", group: "Part 1 — Introduction and family" },
@@ -49,7 +49,7 @@ const oralLessonParts = {
     { value: "3", label: "Part 3: Restaurant and teacher questions (12)", group: "Part 3 — Restaurant" },
   ],
   "final-oral.csv": [
-    { value: "1", label: "Part 1: Doctor and patient (7)", group: "Part 1 — Doctor and patient" },
+    { value: "1", label: "Part 1: Doctor and patient (3)", group: "Part 1 — Doctor and patient" },
     { value: "2", label: "Part 2: Hometown and winter break (6)", group: "Part 2 — Hometown and winter break" },
     { value: "3", label: "Part 3: Food preferences (5)", group: "Part 3 — Food preferences" },
     { value: "4", label: "Part 4: Japanese food project (11)", group: "Part 4 — Japanese food project" },
@@ -58,6 +58,85 @@ const oralLessonParts = {
 };
 const isOralLesson = filename => Object.hasOwn(oralLessonParts, filename);
 const finalOralVocabulary = [
+  {
+    kana: "どうしたんですか。",
+    meaning: "What's wrong?; What happened?",
+    romaji: "doushitan desu ka?",
+    group: "Part 1 — Doctor and patient",
+    oralPart: "1",
+    breakdown: [
+      "dou = how",
+      "shita = did; the past tense of suru (to do)",
+      "n = seeks an explanation of the situation",
+      "desu ka = polite question ending",
+      "The n desu ka pattern asks someone to explain their situation. Dou shimashita ka asks “What happened?”; dou shitan desu ka asks “What's wrong?” with a request for explanation.",
+    ],
+  },
+  {
+    kana: "あたまがいたいんです。",
+    meaning: "My head hurts.",
+    romaji: "atama ga itain desu",
+    group: "Part 1 — Doctor and patient",
+    oralPart: "1",
+    breakdown: ["atama = head", "ga marks the subject", "itai = painful", "n desu explains the situation", "Together: My head hurts."],
+  },
+  {
+    kana: "のどがいたいんです。",
+    meaning: "My throat hurts.",
+    romaji: "nodo ga itain desu",
+    group: "Part 1 — Doctor and patient",
+    oralPart: "1",
+    breakdown: ["nodo = throat", "ga marks the subject", "itai = painful", "n desu explains the situation", "Together: My throat hurts."],
+  },
+  {
+    kana: "それから",
+    meaning: "also; and then",
+    romaji: "sorekara",
+    group: "Part 1 — Doctor and patient",
+    oralPart: "1",
+    breakdown: ["sore = that", "kara = from / after", "As a connecting expression, sorekara adds the next point: also; and then."],
+  },
+  {
+    kana: "かぜですね。",
+    meaning: "It's a cold, isn't it?",
+    romaji: "kaze desu ne",
+    group: "Part 1 — Doctor and patient",
+    oralPart: "1",
+    breakdown: ["kaze = cold", "desu = is", "ne asks for agreement or confirms what the speaker has concluded", "Together: It is a cold, isn't it?"],
+  },
+  {
+    kana: "しけんがあります。",
+    meaning: "I have an exam.",
+    romaji: "shiken ga arimasu",
+    group: "Part 1 — Doctor and patient",
+    oralPart: "1",
+    breakdown: ["shiken = exam", "ga marks the thing that exists", "arimasu = exists / there is", "Literally: An exam exists → I have an exam."],
+  },
+  {
+    kana: "休んだほうがいい",
+    meaning: "should rest; it is better to rest",
+    romaji: "yasunda hou ga ii",
+    group: "Part 1 — Doctor and patient",
+    oralPart: "1",
+    breakdown: ["yasunda is the short past form of yasumu (to rest)", "hou = side / option", "hou ga ii = it is better to / should", "The short-past-form + hou ga ii pattern gives advice: should rest."],
+  },
+  {
+    kana: "そうしてください。",
+    meaning: "Please do that.",
+    romaji: "sou shite kudasai",
+    group: "Part 1 — Doctor and patient",
+    oralPart: "1",
+    breakdown: ["sou = that way / so", "shite is the te-form of suru (to do)", "kudasai = please", "Together: Please do that."],
+  },
+  {
+    kana: "くすりを飲んだほうがいい",
+    meaning: "should take medicine; it is better to take medicine",
+    romaji: "kusuri o nonda hou ga ii",
+    group: "Part 1 — Doctor and patient",
+    oralPart: "1",
+    breakdown: ["kusuri = medicine", "o marks the object", "nonda is the short past form of nomu (to drink / take)", "hou ga ii = it is better to / should", "Together: You should take medicine."],
+  },
+].concat([
   ["すき", "favorite; liked", "suki"], ["にほんりょうり", "Japanese food", "nihon ryouri"],
   ["ちらし", "chirashi sushi", "chirashi"], ["いつ", "when", "itsu"], ["はじめて", "for the first time", "hajimete"],
   ["たべる", "to eat", "taberu"], ["しょうがくせい", "elementary-school student", "shougakusei"],
@@ -72,7 +151,193 @@ const finalOralVocabulary = [
   ["クッキングビデオ", "cooking video", "kukkingu bideo"], ["みる", "to watch; see", "miru"],
   ["このひと", "this person", "kono hito"], ["やさしい", "kind; nice", "yasashii"],
   ["りょうり", "cooking", "ryouri"], ["じょうず", "skilled; good at", "jouzu"],
-].map(([kana, meaning, romaji]) => ({ kana, meaning, romaji, group: "Part 4 — Japanese food project", oralPart: "4" }));
+].map(([kana, meaning, romaji]) => ({ kana, meaning, romaji, group: "Part 4 — Japanese food project", oralPart: "4" })));
+const finalOralQuestions = {
+  "Doushitan desu ka?": "（診察を始めます）",
+  "Atama ga itain desu. Sorekara, nodo ga itain desu.": "どうしたんですか。",
+  "Sou desu ka. Kaze desu ne.": "あたまがいたいんです。それから、のどがいたいんです。",
+  "Ashita shiken ga arimasu ga, yasunda hou ga ii desu ka?": "そうですか。かぜですね。",
+  "Mochiron, sou shite kudasai.": "あしたしけんがありますが、休んだほうがいいですか。",
+  "Sorekara, kusuri o nonda hou ga ii desu ka?": "もちろん、そうしてください。",
+  "Hai.": "それから、くすりを飲んだほうがいいですか。",
+  "Kariforunia shuu no Ookurando desu.": "しゅっしんはどこですか。",
+  "Basu de ikimasu.": "オークランドからサンフランシスコまでどうやって行きますか。",
+  "Ichijikan gurai kakarimasu.": "どのぐらいかかりますか。",
+  "Geemu o shitari, jimu ni ittari suru tsumori desu.": "ふゆ休みは、オークランドで何をするつもりですか。",
+  "Sensei no shusshin wa doko desu ka?": "先生にしゅっしんを聞きましょう。",
+  "Donna tokoro desu ka?": "先生のふるさとについて、もう一つ質問しましょう。",
+  "Hai, dochira mo tabemasu.": "さかなを食べますか。にくを食べますか。",
+  "Sakana no hou ga suki desu.": "さかなとにくとどちらの方が好きですか。",
+  "Sensei wa sakana to niku to dochira no hou ga suki desu ka?": "先生に、さかなとにくのどちらが好きか聞きましょう。",
+  "Chirashi ga ichiban suki desu.": "日本りょうりを食べたことがありますね。日本りょうりの中で何が一ばん好きですか。",
+  "Sensei wa nihon ryouri no naka de nani ga ichiban suki desu ka?": "先生に、好きな日本りょうりを聞きましょう。",
+  "Chirashi desu.": "好きな日本りょうりは何ですか。",
+  "Shougakusei no toki, tabemashita.": "それはいつはじめて食べましたか。",
+  "Amerika de tabemashita.": "どの国で食べましたか。",
+  "Iie, chiisai resutoran de tabemashita.": "お母さんが作りましたか。",
+  "Sashimi to gohan desu.": "そのざいりょうは何ですか。",
+  "Shinsen de, oishii to omoimashita.": "それを食べて、どうでしたか。",
+  "Mentaiko pasuta desu.": "次に、もう一つ何をしょうかいしましたか。",
+  "Suketoudara no tamago to supagetti desu.": "そのざいりょうは何ですか。",
+  "Hai, tabemashita.": "それをもう食べましたか。",
+  "Karakute, oishii to omoimashita.": "それを食べて、どうでしたか。",
+  "Kono hito wa yasashikute, ryouri ga jouzu da to omoimashita.": "クッキングビデオを見て、どう思いましたか。",
+  "Hai, shita koto ga arimasu.": "アルバイトをしたことがありますか。",
+  "Ookurando de kensetsu no shigoto o shimashita.": "じゃあ、どこで、何をしましたか。",
+  "Kouji no shigoto wa muzukashikatta desu ga, omoshirokatta desu.": "どうでしたか。",
+  "Puroguramingu ga suki na node, enjinia ni naritai desu.": "しょうらいどんな仕事をしたいですか。それはどうしてですか。",
+};
+const finalOralQuestionTranslations = {
+  "Atama ga itain desu. Sorekara, nodo ga itain desu.": "What's wrong?",
+  "Ashita shiken ga arimasu ga, yasunda hou ga ii desu ka?": "I see. You have a cold.",
+  "Sorekara, kusuri o nonda hou ga ii desu ka?": "Of course, please do that.",
+  "Kariforunia shuu no Ookurando desu.": "Where are you from?",
+  "Basu de ikimasu.": "How do you get from Oakland to San Francisco?",
+  "Ichijikan gurai kakarimasu.": "How long does it take?",
+  "Geemu o shitari, jimu ni ittari suru tsumori desu.": "What do you plan to do in Oakland during winter break?",
+  "Sensei no shusshin wa doko desu ka?": "Ask your teacher where she is from.",
+  "Donna tokoro desu ka?": "Let's ask one more question about the teacher's hometown.",
+  "Hai, dochira mo tabemasu.": "Do you eat fish and meat?",
+  "Sakana no hou ga suki desu.": "Which do you like better, fish or meat?",
+  "Sensei wa sakana to niku to dochira no hou ga suki desu ka?": "Ask your teacher which she likes better, fish or meat.",
+  "Chirashi ga ichiban suki desu.": "What Japanese dish do you like best?",
+  "Sensei wa nihon ryouri no naka de nani ga ichiban suki desu ka?": "Ask your teacher what Japanese dish she likes best.",
+  "Chirashi desu.": "What is your favorite Japanese dish?",
+  "Shougakusei no toki, tabemashita.": "When did you first eat it?",
+  "Amerika de tabemashita.": "In which country did you eat it?",
+  "Iie, chiisai resutoran de tabemashita.": "Did your mother make it?",
+  "Sashimi to gohan desu.": "What are the ingredients?",
+  "Shinsen de, oishii to omoimashita.": "How was it?",
+  "Mentaiko pasuta desu.": "What other dish did you introduce?",
+  "Suketoudara no tamago to supagetti desu.": "What are its ingredients?",
+  "Hai, tabemashita.": "Have you eaten it already?",
+  "Karakute, oishii to omoimashita.": "How was it?",
+  "Kono hito wa yasashikute, ryouri ga jouzu da to omoimashita.": "What did you think of the cooking video?",
+  "Hai, shita koto ga arimasu.": "Have you ever worked a part-time job?",
+  "Ookurando de kensetsu no shigoto o shimashita.": "Where did you work, and what did you do?",
+  "Kouji no shigoto wa muzukashikatta desu ga, omoshirokatta desu.": "How was it?",
+  "Puroguramingu ga suki na node, enjinia ni naritai desu.": "What job do you want in the future, and why?",
+};
+const finalOralQuestionHelp = {
+  "Atama ga itain desu. Sorekara, nodo ga itain desu.": {
+    romaji: "Doushitan desu ka?",
+    tokens: [["どう", "dou", "how"], ["した", "shita", "did; past of suru"], ["ん", "n", "asks for an explanation"], ["ですか", "desu ka", "polite question ending"]],
+  },
+  "Ashita shiken ga arimasu ga, yasunda hou ga ii desu ka?": {
+    romaji: "Sou desu ka. Kaze desu ne.",
+    tokens: [["そう", "sou", "so / I see"], ["ですか", "desu ka", "polite acknowledgement"], ["かぜ", "kaze", "cold"], ["ですね", "desu ne", "is, isn't it?; confirmation"]],
+  },
+  "Sorekara, kusuri o nonda hou ga ii desu ka?": {
+    romaji: "Mochiron, sou shite kudasai.",
+    tokens: [["もちろん", "mochiron", "of course"], ["そう", "sou", "that way / so"], ["して", "shite", "do, te-form"], ["ください", "kudasai", "please"]],
+  },
+  "Kariforunia shuu no Ookurando desu.": {
+    romaji: "Shusshin wa doko desu ka?",
+    tokens: [["しゅっしん", "shusshin", "hometown; place of origin"], ["は", "wa", "topic marker"], ["どこ", "doko", "where"], ["ですか", "desu ka", "polite question ending"]],
+  },
+  "Basu de ikimasu.": {
+    romaji: "Ookurando kara Sanfuranshisuko made dou yatte ikimasu ka?",
+    tokens: [["オークランドから", "Ookurando kara", "from Oakland"], ["サンフランシスコまで", "Sanfuranshisuko made", "as far as San Francisco"], ["どうやって", "dou yatte", "how; by what means"], ["行きますか", "ikimasu ka", "will you go?"]],
+  },
+  "Ichijikan gurai kakarimasu.": {
+    romaji: "Dono gurai kakarimasu ka?",
+    tokens: [["どのぐらい", "dono gurai", "how long; about how much"], ["かかりますか", "kakarimasu ka", "does it take?"]],
+  },
+  "Geemu o shitari, jimu ni ittari suru tsumori desu.": {
+    romaji: "Fuyuyasumi wa, Ookurando de nani o suru tsumori desu ka?",
+    tokens: [["ふゆ休み", "fuyuyasumi", "winter break"], ["は", "wa", "topic marker"], ["オークランドで", "Ookurando de", "in Oakland"], ["何を", "nani o", "what (object)"], ["するつもりですか", "suru tsumori desu ka", "do you plan to do?"]],
+  },
+  "Sensei no shusshin wa doko desu ka?": {
+    romaji: "Sensei ni shusshin o kikimashou.",
+    tokens: [["先生に", "sensei ni", "to the teacher"], ["しゅっしんを", "shusshin o", "hometown (object)"], ["聞きましょう", "kikimashou", "let's ask"]],
+  },
+  "Hai, dochira mo tabemasu.": {
+    romaji: "Sakana o tabemasu ka. Niku o tabemasu ka?",
+    tokens: [["さかなを", "sakana o", "fish (object)"], ["食べますか", "tabemasu ka", "do you eat?"], ["にくを", "niku o", "meat (object)"], ["食べますか", "tabemasu ka", "do you eat?"]],
+  },
+  "Sakana no hou ga suki desu.": {
+    romaji: "Sakana to niku to dochira no hou ga suki desu ka?",
+    tokens: [["さかなとにくと", "sakana to niku to", "fish and meat"], ["どちら", "dochira", "which of two"], ["の方が", "no hou ga", "the side / option that is"], ["好きですか", "suki desu ka", "do you like?"]],
+  },
+  "Sensei wa sakana to niku to dochira no hou ga suki desu ka?": {
+    romaji: "Sensei ni, sakana to niku no dochira ga suki ka kikimashou.",
+    tokens: [["先生に", "sensei ni", "to the teacher"], ["さかなとにくの", "sakana to niku no", "of fish and meat"], ["どちらが", "dochira ga", "which one"], ["好きか", "suki ka", "is liked"], ["聞きましょう", "kikimashou", "let's ask"]],
+  },
+  "Chirashi ga ichiban suki desu.": {
+    romaji: "Nihon ryouri o tabeta koto ga arimasu ne. Nihon ryouri no naka de nani ga ichiban suki desu ka?",
+    tokens: [["日本りょうりを", "nihon ryouri o", "Japanese food (object)"], ["食べたことがありますね", "tabeta koto ga arimasu ne", "you have eaten before, right?"], ["日本りょうりの中で", "nihon ryouri no naka de", "among Japanese dishes"], ["何が一ばん", "nani ga ichiban", "what is the most"], ["好きですか", "suki desu ka", "do you like?"]],
+  },
+  "Sensei wa nihon ryouri no naka de nani ga ichiban suki desu ka?": {
+    romaji: "Sensei ni, suki na nihon ryouri o kikimashou.",
+    tokens: [["先生に", "sensei ni", "to the teacher"], ["好きな", "suki na", "favorite"], ["日本りょうりを", "nihon ryouri o", "Japanese food (object)"], ["聞きましょう", "kikimashou", "let's ask"]],
+  },
+  "Hai, shita koto ga arimasu.": {
+    romaji: "Arubaito o shita koto ga arimasu ka?",
+    tokens: [["アルバイトを", "arubaito o", "part-time job (object)"], ["したことが", "shita koto ga", "have done experience"], ["ありますか", "arimasu ka", "do you have?"], ["したことがあります", "shita koto ga arimasu", "have done before / have experience"]],
+  },
+  "Ookurando de kensetsu no shigoto o shimashita.": {
+    romaji: "Jaa, doko de, nani o shimashita ka?",
+    tokens: [["じゃあ", "jaa", "well then"], ["どこで", "doko de", "where"], ["何を", "nani o", "what (object)"], ["しましたか", "shimashita ka", "did you do?"]],
+  },
+  "Kouji no shigoto wa muzukashikatta desu ga, omoshirokatta desu.": {
+    romaji: "Dou deshita ka?",
+    tokens: [["どう", "dou", "how"], ["でしたか", "deshita ka", "was it? (polite past question)"]],
+  },
+  "Puroguramingu ga suki na node, enjinia ni naritai desu.": {
+    romaji: "Shourai donna shigoto o shitai desu ka? Sore wa doushite desu ka?",
+    tokens: [["しょうらい", "shourai", "in the future"], ["どんな", "donna", "what kind of"], ["仕事を", "shigoto o", "job (object)"], ["したいですか", "shitai desu ka", "do you want to do?"], ["それは", "sore wa", "as for that"], ["どうして", "doushite", "why"], ["ですか", "desu ka", "polite question ending"]],
+  },
+  "Chirashi desu.": {
+    romaji: "Suki na nihon ryouri wa nan desu ka?",
+    tokens: [["好きな", "suki na", "favorite"], ["日本", "nihon", "Japan / Japanese"], ["りょうり", "ryouri", "cooking; cuisine"], ["は", "wa", "topic marker"], ["何", "nan", "what"], ["ですか", "desu ka", "polite question ending"]],
+  },
+  "Shougakusei no toki, tabemashita.": {
+    romaji: "Sore wa itsu hajimete tabemashita ka?",
+    english: "When did you first eat it?",
+    tokens: [["それ", "sore", "that / it"], ["は", "wa", "topic marker"], ["いつ", "itsu", "when"], ["はじめて", "hajimete", "for the first time"], ["食べました", "tabemashita", "ate"], ["か", "ka", "question marker"]],
+  },
+  "Amerika de tabemashita.": {
+    romaji: "Dono kuni de tabemashita ka?",
+    tokens: [["どの", "dono", "which"], ["国", "kuni", "country"], ["で", "de", "where an action happens"], ["食べました", "tabemashita", "ate"], ["か", "ka", "question marker"]],
+  },
+  "Iie, chiisai resutoran de tabemashita.": {
+    romaji: "Okaasan ga tsukurimashita ka?",
+    tokens: [["お母さん", "okaasan", "mother"], ["が", "ga", "subject marker"], ["作りました", "tsukurimashita", "made"], ["か", "ka", "question marker"]],
+  },
+  "Sashimi to gohan desu.": {
+    romaji: "Sono zairyou wa nan desu ka?",
+    tokens: [["その", "sono", "that"], ["ざいりょう", "zairyou", "ingredients"], ["は", "wa", "topic marker"], ["何", "nan", "what"], ["ですか", "desu ka", "polite question ending"]],
+  },
+  "Shinsen de, oishii to omoimashita.": {
+    romaji: "Sore o tabete, dou deshita ka?",
+    tokens: [["それ", "sore", "that / it"], ["を", "o", "object marker"], ["食べて", "tabete", "eat, te-form; after eating"], ["どう", "dou", "how"], ["でしたか", "deshita ka", "was it? (polite past question)"]],
+  },
+  "Mentaiko pasuta desu.": {
+    romaji: "Tsugi ni, mou hitotsu nani o shoukai shimashita ka?",
+    tokens: [["次に", "tsugi ni", "next"], ["もう一つ", "mou hitotsu", "one more"], ["何", "nani", "what"], ["を", "o", "object marker"], ["しょうかいしました", "shoukai shimashita", "introduced"], ["か", "ka", "question marker"]],
+  },
+  "Suketoudara no tamago to supagetti desu.": {
+    romaji: "Sono zairyou wa nan desu ka?",
+    tokens: [["その", "sono", "that"], ["ざいりょう", "zairyou", "ingredients"], ["は", "wa", "topic marker"], ["何", "nan", "what"], ["ですか", "desu ka", "polite question ending"]],
+  },
+  "Hai, tabemashita.": {
+    romaji: "Sore o mou tabemashita ka?",
+    tokens: [["それ", "sore", "that / it"], ["を", "o", "object marker"], ["もう", "mou", "already"], ["食べました", "tabemashita", "ate / have eaten"], ["か", "ka", "question marker"]],
+  },
+  "Karakute, oishii to omoimashita.": {
+    romaji: "Sore o tabete, dou deshita ka?",
+    tokens: [["それ", "sore", "that / it"], ["を", "o", "object marker"], ["食べて", "tabete", "eat, te-form; after eating"], ["どう", "dou", "how"], ["でしたか", "deshita ka", "was it? (polite past question)"]],
+  },
+  "Kono hito wa yasashikute, ryouri ga jouzu da to omoimashita.": {
+    romaji: "Kukkingu bideo o mite, dou omoimashita ka?",
+    tokens: [["クッキングビデオ", "kukkingu bideo", "cooking video"], ["を", "o", "object marker"], ["見て", "mite", "watch, te-form; after watching"], ["どう", "dou", "how / what"], ["思いましたか", "omoimashita ka", "what did you think? (polite past question)"]],
+  },
+  "Donna tokoro desu ka?": {
+    romaji: "Sensei no furusato ni tsuite, mou hitotsu shitsumon shimashou.",
+    english: "Let's ask one more question about the teacher's hometown.",
+    tokens: [["先生の", "sensei no", "teacher's"], ["ふるさと", "furusato", "hometown"], ["について", "ni tsuite", "about / regarding"], ["もう一つ", "mou hitotsu", "one more"], ["質問", "shitsumon", "question"], ["しましょう", "shimashou", "let's do"]],
+  },
+};
 function configureOralParts() {
   const parts = oralLessonParts[lessonSelect.value] || [];
   oralChecks.forEach((input, index) => {
@@ -374,6 +639,14 @@ function directionFields(card) {
   if (card.kind === "reading-word") {
     return {prompt: card.spelling, answer: card.romaji, label: "Japanese → Romaji", instruction: "Type this word’s reading in romaji"};
   }
+  if (lessonSelect.value === "final-oral.csv" && card.question) {
+    return {
+      prompt: card.question,
+      answer: card.romaji,
+      label: [card.group || "Final Oral Review", card.topic].filter(Boolean).join(" · "),
+      instruction: "Write your response in romaji",
+    };
+  }
   if (card.kind === "sentence") {
     return {prompt: card.prompt || card.meaning, answer: card.romaji, label: [card.group || lessonSelect.selectedOptions[0]?.textContent || "Sentence practice", card.topic].filter(Boolean).join(" · "),
       instruction: card.original ? "Write the answer in romaji" : "Translate into romaji (separate words and particles with spaces)"};
@@ -534,10 +807,12 @@ function renderCard() {
   const original = document.querySelector("#sentence-original");
   original.hidden = !(card.original || card.context);
   renderWithReadings(original, card.original || card.context || "", card);
+  const finalOralResponse = lessonSelect.value === "final-oral.csv" && Boolean(card.original);
   const oralQuestion = isOralLesson(lessonSelect.value) && Boolean(card.original);
   document.querySelector(".card").classList.toggle("oral-question", oralQuestion);
   if (oralQuestion) {
-    original.textContent = card.prompt;
+    original.hidden = finalOralResponse;
+    if (!finalOralResponse) original.textContent = card.prompt;
     promptWord.textContent = card.original;
   }
   const answerLanguage = ["kana-english", "kanji-english"].includes(direction)
@@ -588,7 +863,9 @@ function renderCard() {
     }
     checkButton.hidden = true;
   }
-  hintButton.hidden = isIntroduction || !hintsEnabled || isWriting || isChoice;
+  const questionHelpAvailable = lessonSelect.value === "final-oral.csv" && Boolean(card.question);
+  hintButton.hidden = isIntroduction || (!hintsEnabled && !questionHelpAvailable) || isWriting || isChoice;
+  hintButton.textContent = questionHelpAvailable ? "? Question help" : "Hint";
   retryButton.hidden = true;
   hintButton.disabled = false;
   hintLevel = 0;
@@ -643,11 +920,57 @@ function answerLength(answer) {
   return [...answer].filter(character => /[\p{L}\p{N}]/u.test(character)).length;
 }
 
+function appendQuestionTokens(section, tokens = []) {
+  if (!tokens.length) return;
+  const list = document.createElement("div");
+  list.className = "question-token-list";
+  for (const [japanese, romaji, meaning] of tokens) {
+    const row = document.createElement("div");
+    row.className = "question-token";
+    const japaneseWord = document.createElement("strong");
+    japaneseWord.textContent = japanese;
+    const reading = document.createElement("span");
+    reading.textContent = romaji;
+    const english = document.createElement("span");
+    english.textContent = meaning;
+    row.append(japaneseWord, reading, english);
+    list.append(row);
+  }
+  section.append(list);
+}
+
 function showHint() {
-  if (!hintsEnabled || waitingForContinue || !cards[index]) return;
+  const activeCard = studyMode === "introduction" ? cards[index]?.card : cards[index];
+  const questionHelpAvailable = lessonSelect.value === "final-oral.csv" && Boolean(activeCard?.question);
+  if ((!hintsEnabled && !questionHelpAvailable) || waitingForContinue || !cards[index]) return;
   const item = cards[index];
   const card = studyMode === "introduction" ? item.card : item;
   const answer = directionFields(card).answer;
+  if (lessonSelect.value === "final-oral.csv" && card.question && hintLevel === 0) {
+    hintLevel = 1;
+    hintUsedForCurrent = true;
+    const help = card.questionHelp;
+    correction.replaceChildren();
+    const section = document.createElement("section");
+    section.className = "verb-breakdown";
+    const heading = document.createElement("h3");
+    heading.textContent = "Question help";
+    const japanese = document.createElement("p");
+    japanese.textContent = card.question;
+    const translation = document.createElement("p");
+    translation.textContent = `English: ${help?.english || card.questionTranslation || ""}`;
+    section.append(heading, japanese, translation);
+    if (help?.romaji) {
+      const romaji = document.createElement("p");
+      romaji.textContent = `Romaji: ${help.romaji}`;
+      section.append(romaji);
+    }
+    appendQuestionTokens(section, help?.tokens);
+    correction.append(section);
+    result.className = "result hint-visible";
+    answerInput.focus();
+    return;
+  }
   if (card.hint) {
     hintLevel = Math.min(4, hintLevel + 1);
     hintUsedForCurrent = true;
@@ -877,6 +1200,16 @@ async function startLesson() {
     const response = await fetch(lessonUrl(lessonSelect.value));
     if (!response.ok) throw new Error((await response.json()).error || "Could not load lesson");
     sourceCards = await response.json();
+    if (lessonSelect.value === "final-oral.csv" && oralPracticeModeSelect.value === "responses") {
+      sourceCards = sourceCards.map(card => ({
+        ...card,
+        question: finalOralQuestions[card.romaji],
+        questionTranslation: finalOralQuestionTranslations[card.romaji],
+        questionHelp: finalOralQuestionHelp[card.romaji] || {
+          english: finalOralQuestionTranslations[card.romaji],
+        },
+      }));
+    }
     if (individualKanjiDecks[lessonSelect.value] && kanjiStudyModeSelect.value === "characters") {
       sourceCards = individualKanjiDecks[lessonSelect.value].map(card => ({ ...card }));
     }
@@ -894,7 +1227,7 @@ async function startLesson() {
         .map(card => ({...card, group: names[oralPartNumber(card)]}));
       if (lessonSelect.value === "final-oral.csv" && oralPracticeModeSelect.value === "vocabulary") {
         sourceCards = finalOralVocabulary.filter(card => selected.includes(card.oralPart)).map(card => ({ ...card }));
-        if (!sourceCards.length) throw new Error("Vocabulary prep is currently available for Part 4. Select Part 4 to practice its words.");
+        if (!sourceCards.length) throw new Error("Vocabulary prep is currently available for Parts 1 and 4. Select one of those parts to practice its words.");
         choicePool = sourceCards.slice();
       }
     }
@@ -1098,6 +1431,27 @@ function checkAnswer(writingGrade = null) {
     resultStatus.textContent += ` · ${Number((100 * sentenceResult.correct / sentenceResult.total).toFixed(1))}%`;
   }
   correction.append(answerLine);
+  if (!correct && lessonSelect.value === "final-oral.csv" && card.questionTranslation) {
+    const translation = document.createElement("span");
+    translation.textContent = `Question in English: ${card.questionTranslation}`;
+    correction.append(translation);
+    const questionBreakdown = document.createElement("section");
+    questionBreakdown.className = "verb-breakdown";
+    const heading = document.createElement("h3");
+    heading.textContent = "Question breakdown";
+    const japanese = document.createElement("p");
+    japanese.textContent = `Japanese: ${card.question}`;
+    const english = document.createElement("p");
+    english.textContent = `English: ${card.questionTranslation}`;
+    questionBreakdown.append(heading, japanese, english);
+    if (card.questionHelp?.romaji) {
+      const romaji = document.createElement("p");
+      romaji.textContent = `Romaji: ${card.questionHelp.romaji}`;
+      questionBreakdown.append(romaji);
+    }
+    appendQuestionTokens(questionBreakdown, card.questionHelp?.tokens);
+    correction.append(questionBreakdown);
+  }
   if (card.breakdown?.length) {
     const breakdown = document.createElement("section");
     breakdown.className = "verb-breakdown";
@@ -1159,7 +1513,7 @@ function checkAnswer(writingGrade = null) {
       meaningLine.textContent = `Meaning: ${card.meaning}`;
       correction.append(meaningLine);
     }
-    if (sentenceResult && card.prompt) {
+    if (sentenceResult && card.prompt && lessonSelect.value !== "final-oral.csv") {
       const translation = document.createElement("span");
       translation.textContent = card.meaning;
       correction.append(translation);
