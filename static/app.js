@@ -1532,10 +1532,22 @@ function checkAnswer(writingGrade = null) {
       correction.append(translation);
     }
     if (sentenceResult && card.grammar_note) {
-      const note = document.createElement("span");
-      note.className = "sentence-explanation";
-      note.textContent = card.grammar_note;
-      correction.append(note);
+      if (lessonSelect.value === "final-oral.csv") {
+        const answerBreakdown = document.createElement("section");
+        answerBreakdown.className = "verb-breakdown";
+        const heading = document.createElement("h3");
+        heading.textContent = "Answer breakdown";
+        const note = document.createElement("p");
+        note.className = "sentence-explanation";
+        note.textContent = card.grammar_note;
+        answerBreakdown.append(heading, note);
+        correction.append(answerBreakdown);
+      } else {
+        const note = document.createElement("span");
+        note.className = "sentence-explanation";
+        note.textContent = card.grammar_note;
+        correction.append(note);
+      }
     }
     if (sentenceResult && card.guide) correction.append(createSentenceGuide(card.guide));
     if (sentenceResult && !card.guide && Array.isArray(card.verbs)) {
