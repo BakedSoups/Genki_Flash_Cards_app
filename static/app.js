@@ -41,6 +41,8 @@ const oralChecks = [...oralParts.querySelectorAll("input")];
 const selectedOralParts = () => oralChecks.filter(input => input.checked).map(input => input.value);
 const oralPracticeModeField = document.querySelector("#oral-practice-mode-field");
 const oralPracticeModeSelect = document.querySelector("#oral-practice-mode");
+const questionRomajiField = document.querySelector("#question-romaji-field");
+const showQuestionRomajiSelect = document.querySelector("#show-question-romaji");
 const oralPartNumber = card => card.topic?.match(/^Part (\d+)\b/)?.[1] || "1";
 const oralLessonParts = {
   "midterm-oral.csv": [
@@ -391,6 +393,7 @@ const checkButton = document.querySelector("#check");
 const questionLabel = document.querySelector("#question-label");
 const promptLabel = document.querySelector("#prompt-label");
 const promptWord = document.querySelector("#prompt-word");
+const promptRomaji = document.querySelector("#prompt-romaji");
 const result = document.querySelector("#result");
 const resultStatus = document.querySelector("#result-status");
 const correction = document.querySelector("#correction");
@@ -461,7 +464,7 @@ let fullHintUsedForCurrent = false;
 function saveSettings() {
   try {
     const settings = Object.fromEntries(
-      [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect].map(select => [select.id, select.value])
+      [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].map(select => [select.id, select.value])
     );
     settings.grammarParts = selectedGrammarParts();
     settings.oralParts = selectedOralParts();
@@ -483,7 +486,7 @@ function restoreSettings() {
     familyChecks.forEach(input => { input.checked = Array.isArray(settings.familyTopics)
       ? familyParent.checked && settings.familyTopics.includes(input.value) : familyParent.checked; });
     syncFamilyParent();
-    [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect].forEach(select => {
+    [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].forEach(select => {
       if ([...select.options].some(option => option.value === settings[select.id])) {
         select.value = settings[select.id];
       }
@@ -535,6 +538,7 @@ function selectLessonDirection() {
   configureOralParts();
   oralParts.hidden = !isOralLesson(lessonSelect.value);
   oralPracticeModeField.hidden = lessonSelect.value !== "final-oral.csv";
+  questionRomajiField.hidden = lessonSelect.value !== "final-oral.csv";
   const previousDirection = directionSelect.value;
   directionSelect.replaceChildren(...directionOptions.filter(option =>
     (isVocabulary ? ["english-romaji", "meaning-choice"].includes(option.value) : option.value !== "meaning-choice") &&
@@ -803,6 +807,10 @@ function renderCard() {
   questionLabel.textContent = fields.label;
   promptLabel.textContent = fields.instruction;
   promptWord.textContent = fields.prompt;
+  const showQuestionRomaji = lessonSelect.value === "final-oral.csv" && card.question
+    && showQuestionRomajiSelect.value === "yes";
+  promptRomaji.hidden = !showQuestionRomaji;
+  promptRomaji.textContent = showQuestionRomaji ? card.questionRomaji : "";
   document.querySelector(".card").classList.toggle("sentence-card", card.kind === "sentence");
   const original = document.querySelector("#sentence-original");
   original.hidden = !(card.original || card.context);
@@ -922,6 +930,10 @@ function answerLength(answer) {
 
 function appendQuestionTokens(section, tokens = []) {
   if (!tokens.length) return;
+  const summary = document.createElement("p");
+  summary.className = "sentence-explanation";
+  summary.textContent = tokens.map(([japanese, romaji, meaning]) => `${japanese} (${romaji}) = ${meaning}`).join("; ") + ".";
+  section.append(summary);
   const list = document.createElement("div");
   list.className = "question-token-list";
   for (const [japanese, romaji, meaning] of tokens) {
@@ -1205,6 +1217,7 @@ async function startLesson() {
         ...card,
         question: finalOralQuestions[card.romaji],
         questionTranslation: finalOralQuestionTranslations[card.romaji],
+        questionRomaji: finalOralQuestionHelp[card.romaji]?.romaji,
         questionHelp: finalOralQuestionHelp[card.romaji] || {
           english: finalOralQuestionTranslations[card.romaji],
         },
@@ -1787,7 +1800,7 @@ shuffleSelect.addEventListener("change", () => {
   } catch { /* Practice still works without storage. */ }
 });
 
-[modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect].forEach(select => {
+[modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].forEach(select => {
   select.addEventListener("change", saveSettings);
 });
 document.querySelector("#history-storage-note").hidden = !staticSite;

@@ -50,6 +50,14 @@
             </select>
           </div>
 
+          <div class="setup-field" id="question-romaji-field" hidden>
+            <label for="show-question-romaji">Question romaji</label>
+            <select id="show-question-romaji" aria-label="Show romaji under Final Oral questions">
+              <option value="no" selected>Hide</option>
+              <option value="yes">Show</option>
+            </select>
+          </div>
+
           <fieldset id="grammar-parts" hidden>
             <legend>Choose grammar quiz sections</legend>
             <a class="quiz-vocab-link" href="/?lesson=lesson9-10-quiz-vocab.json">Vocabulary test for this quiz (44 words and forms)</a>
@@ -189,6 +197,7 @@
             <span id="sentence-original" hidden></span>
             <span id="prompt-label">What is the romaji for</span>
             <strong id="prompt-word"></strong>
+            <span id="prompt-romaji" class="prompt-romaji" hidden></span>
           </div>
           <form id="answer-form" autocomplete="off">
             <input id="answer" type="text" aria-label="Romaji answer" placeholder="Your answer…" autocapitalize="none" autocorrect="off" enterkeyhint="done" spellcheck="false">
@@ -229,6 +238,6 @@
     <script src="/static/sentence-practice.js?v=3"></script>
     <script src="/static/handwriting.js?v=1"></script>
     <script src="/static/sentence-guide.js?v=2"></script>
-    <script src="/static/app.js?v=110"></script>
+    <script src="/static/app.js?v=111"></script>
   </body>
 </html>
