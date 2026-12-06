@@ -533,21 +533,25 @@ function selectLessonDirection() {
   document.querySelector("#furigana-setting").hidden = lessonSelect.value !== "lesson9-10-grammar.json";
   restoreShuffle();
   const isVocabulary = ["midterm-vocabulary.json", "lesson9-10-quiz-vocab.json"].includes(lessonSelect.value);
+  const isFinalOral = lessonSelect.value === "final-oral.csv";
   const isReview = ["lesson8-review.json", "midterm-part2.csv"].includes(lessonSelect.value);
   reviewParts.hidden = !isReview;
   configureOralParts();
   oralParts.hidden = !isOralLesson(lessonSelect.value);
   oralPracticeModeField.hidden = lessonSelect.value !== "final-oral.csv";
-  questionRomajiField.hidden = lessonSelect.value !== "final-oral.csv";
+  questionRomajiField.hidden = true;
   const previousDirection = directionSelect.value;
   directionSelect.replaceChildren(...directionOptions.filter(option =>
-    (isVocabulary ? ["english-romaji", "meaning-choice"].includes(option.value) : option.value !== "meaning-choice") &&
+    (isFinalOral ? ["oral-japanese", "oral-question-romaji"].includes(option.value)
+      : isVocabulary ? ["english-romaji", "meaning-choice"].includes(option.value) : option.value !== "meaning-choice") &&
     (!["lesson5.csv", "lesson6.csv", "lesson7-kanji.csv", "lesson9-kanji.csv"].includes(lessonSelect.value) && !isIndividualKanji || ["kanji-romaji", "kanji-readings", "kanji-english", "english-romaji", "kana-romaji", "kanji-writing"].includes(option.value))
   ));
   directionSelect.value = [...directionSelect.options].some(option => option.value === previousDirection) ? previousDirection : "english-romaji";
-  directionSelect.disabled = ["lesson9-10-grammar.json", "midterm-oral.csv", "final-oral.csv", "learn-kanji.csv", "learn-katakana.csv", "lesson7-sentences.csv", "lesson8-sentences.csv", "midterm-part2.csv", "lesson8-letter.csv", "lesson8-routine.csv", "lesson8-skills.csv", "lesson8-clothing.csv", "midterm-directions.csv", "lesson8-review.json", "lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value);
+  directionSelect.disabled = ["lesson9-10-grammar.json", "midterm-oral.csv", "learn-kanji.csv", "learn-katakana.csv", "lesson7-sentences.csv", "lesson8-sentences.csv", "midterm-part2.csv", "lesson8-letter.csv", "lesson8-routine.csv", "lesson8-skills.csv", "lesson8-clothing.csv", "midterm-directions.csv", "lesson8-review.json", "lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value);
   if (["lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value)) {
     directionSelect.value = "english-romaji";
+  } else if (isFinalOral) {
+    directionSelect.value = "oral-japanese";
   } else if (["lesson9-10-grammar.json", "lesson7-sentences.csv", "lesson8-sentences.csv", "midterm-part2.csv", "lesson8-letter.csv", "lesson8-routine.csv", "lesson8-skills.csv", "lesson8-clothing.csv", "midterm-directions.csv", "lesson8-review.json"].includes(lessonSelect.value) || isOralLesson(lessonSelect.value)) {
     directionSelect.value = "english-romaji";
   } else if (lessonSelect.value === "learn-kanji.csv") {
@@ -644,10 +648,11 @@ function directionFields(card) {
     return {prompt: card.spelling, answer: card.romaji, label: "Japanese → Romaji", instruction: "Type this word’s reading in romaji"};
   }
   if (lessonSelect.value === "final-oral.csv" && card.question) {
+    const romajiQuestion = direction === "oral-question-romaji";
     return {
-      prompt: card.question,
+      prompt: romajiQuestion ? card.questionRomaji || card.question : card.question,
       answer: card.romaji,
-      label: [card.group || "Final Oral Review", card.topic].filter(Boolean).join(" · "),
+      label: [card.group || "Final Oral Review", romajiQuestion ? "Romaji question" : "Japanese question"].filter(Boolean).join(" · "),
       instruction: "Write your response in romaji",
     };
   }
@@ -825,7 +830,7 @@ function renderCard() {
   }
   const answerLanguage = ["kana-english", "kanji-english"].includes(direction)
     ? "English"
-    : ["english-romaji", "kana-romaji", "katakana-romaji", "kanji-word-romaji", "kanji-romaji"].includes(direction) ? "Romaji" : "Hiragana";
+    : ["english-romaji", "kana-romaji", "katakana-romaji", "kanji-word-romaji", "kanji-romaji", "oral-japanese", "oral-question-romaji"].includes(direction) ? "Romaji" : "Hiragana";
   answerInput.placeholder = `${answerLanguage} answer…`;
   answerInput.setAttribute("aria-label", `${answerLanguage} answer`);
   resultStatus.textContent = "";
