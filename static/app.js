@@ -413,7 +413,6 @@ let practicedGroups = [];
 let pendingFullAnswer = null;
 let masteredSegments = new Set();
 const hintsSelect = document.querySelector("#hints");
-const japaneseAudioSelect = document.querySelector("#japanese-audio");
 const showKatakanaSelect = document.querySelector("#show-katakana");
 const startButton = document.querySelector("#start-button");
 const restartButton = document.querySelector("#restart-button");
@@ -502,6 +501,8 @@ let hintLevel = 0;
 let hintUsedForCurrent = false;
 let fullHintUsedForCurrent = false;
 let japaneseSpeechText = "";
+let japaneseAudioSource = "";
+let japaneseAudioPlayer = null;
 
 function japaneseTextForSpeech(card, fields) {
   // Final oral practice should play the teacher's Japanese question, not its English translation.
@@ -511,18 +512,38 @@ function japaneseTextForSpeech(card, fields) {
 }
 
 function playJapanese() {
-  if (!japaneseSpeechText || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(japaneseSpeechText);
-  utterance.lang = "ja-JP";
-  utterance.rate = 0.85;
-  window.speechSynthesis.speak(utterance);
+  if (!japaneseSpeechText) {
+    message.textContent = "There is no Japanese text to play on this card.";
+    return;
+  }
+  // Final Oral uses bundled tracks, so it works after the site itself has loaded.
+  // Other lessons retain the streamed fallback until their audio is bundled too.
+  window.speechSynthesis?.cancel();
+  japaneseAudioPlayer?.pause();
+  const source = japaneseAudioSource || `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=${encodeURIComponent(japaneseSpeechText)}`;
+  japaneseAudioPlayer = new Audio(source);
+  japaneseAudioPlayer.preload = "auto";
+  japaneseAudioPlayer.onplaying = () => {
+    listenButton.textContent = "🔊 Playing Japanese…";
+    message.textContent = "";
+  };
+  japaneseAudioPlayer.onended = () => { listenButton.textContent = "🔊 Listen in Japanese"; };
+  japaneseAudioPlayer.onerror = () => {
+    listenButton.textContent = "🔊 Listen in Japanese";
+    message.textContent = japaneseAudioSource
+      ? "The bundled Japanese audio could not load. Refresh the page and try again."
+      : "Japanese audio could not load. Check your internet connection and try again.";
+  };
+  japaneseAudioPlayer.play().catch(() => {
+    listenButton.textContent = "🔊 Listen in Japanese";
+    message.textContent = "Japanese audio could not start. Tap the button again to allow audio.";
+  });
 }
 
 function saveSettings() {
   try {
     const settings = Object.fromEntries(
-      [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, japaneseAudioSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].map(select => [select.id, select.value])
+      [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].map(select => [select.id, select.value])
     );
     settings.grammarParts = selectedGrammarParts();
     settings.oralParts = selectedOralParts();
@@ -544,7 +565,7 @@ function restoreSettings() {
     familyChecks.forEach(input => { input.checked = Array.isArray(settings.familyTopics)
       ? familyParent.checked && settings.familyTopics.includes(input.value) : familyParent.checked; });
     syncFamilyParent();
-    [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, japaneseAudioSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].forEach(select => {
+    [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].forEach(select => {
       if ([...select.options].some(option => option.value === settings[select.id])) {
         select.value = settings[select.id];
       }
@@ -600,7 +621,7 @@ function selectLessonDirection() {
   questionRomajiField.hidden = true;
   const previousDirection = directionSelect.value;
   directionSelect.replaceChildren(...directionOptions.filter(option =>
-    (isFinalOral ? ["oral-japanese", "oral-question-romaji"].includes(option.value)
+    (isFinalOral ? ["oral-japanese", "oral-question-romaji", "oral-audio"].includes(option.value)
       : isVocabulary ? ["english-romaji", "meaning-choice"].includes(option.value) : option.value !== "meaning-choice") &&
     (!["lesson5.csv", "lesson6.csv", "lesson7-kanji.csv", "lesson9-kanji.csv"].includes(lessonSelect.value) && !isIndividualKanji || ["kanji-romaji", "kanji-readings", "kanji-english", "english-romaji", "kana-romaji", "kanji-writing"].includes(option.value))
   ));
@@ -707,11 +728,12 @@ function directionFields(card) {
   }
   if (lessonSelect.value === "final-oral.csv" && card.question) {
     const romajiQuestion = direction === "oral-question-romaji";
+    const audioQuestion = direction === "oral-audio";
     return {
-      prompt: romajiQuestion ? card.questionRomaji || card.question : card.question,
+      prompt: audioQuestion ? "" : romajiQuestion ? card.questionRomaji || card.question : card.question,
       answer: card.romaji,
-      label: [card.group || "Final Oral Review", romajiQuestion ? "Romaji question" : "Japanese question"].filter(Boolean).join(" · "),
-      instruction: "Write your response in romaji",
+      label: [card.group || "Final Oral Review", audioQuestion ? "Audio question" : romajiQuestion ? "Romaji question" : "Japanese question"].filter(Boolean).join(" · "),
+      instruction: audioQuestion ? "Listen, then write your response in romaji" : "Write your response in romaji",
     };
   }
   if (card.kind === "sentence") {
@@ -871,10 +893,14 @@ function renderCard() {
   promptLabel.textContent = fields.instruction;
   promptWord.textContent = fields.prompt;
   japaneseSpeechText = japaneseTextForSpeech(card, fields);
-  listenButton.hidden = japaneseAudioSelect.value !== "on" || !japaneseSpeechText || !("speechSynthesis" in window);
+  japaneseAudioSource = card.audio || "";
+  const isAudioQuestion = direction === "oral-audio" && lessonSelect.value === "final-oral.csv";
+  promptLabel.hidden = isAudioQuestion;
+  promptWord.hidden = isAudioQuestion;
+  promptRomaji.hidden = isAudioQuestion || !showQuestionRomaji;
+  listenButton.hidden = !isAudioQuestion || !japaneseSpeechText;
   const showQuestionRomaji = lessonSelect.value === "final-oral.csv" && card.question
     && showQuestionRomajiSelect.value === "yes";
-  promptRomaji.hidden = !showQuestionRomaji;
   promptRomaji.textContent = showQuestionRomaji ? card.questionRomaji : "";
   document.querySelector(".card").classList.toggle("sentence-card", card.kind === "sentence");
   const original = document.querySelector("#sentence-original");
@@ -1291,8 +1317,9 @@ async function startLesson() {
     if (!response.ok) throw new Error((await response.json()).error || "Could not load lesson");
     sourceCards = await response.json();
     if (lessonSelect.value === "final-oral.csv" && oralPracticeModeSelect.value === "responses") {
-      sourceCards = sourceCards.map(card => ({
+      sourceCards = sourceCards.map((card, cardIndex) => ({
         ...card,
+        audio: `/static/audio/final-oral/${String(cardIndex + 1).padStart(2, "0")}.mp3`,
         question: finalOralQuestions[card.romaji],
         questionTranslation: finalOralQuestionTranslations[card.romaji],
         questionRomaji: finalOralQuestionHelp[card.romaji]?.romaji,
@@ -1898,7 +1925,7 @@ shuffleSelect.addEventListener("change", () => {
   } catch { /* Practice still works without storage. */ }
 });
 
-[modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, japaneseAudioSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].forEach(select => {
+[modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].forEach(select => {
   select.addEventListener("change", saveSettings);
 });
 document.querySelector("#history-storage-note").hidden = !staticSite;
