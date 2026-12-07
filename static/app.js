@@ -186,8 +186,8 @@ const finalOralQuestions = {
   "Kono hito wa yasashikute, ryouri ga jouzu da to omoimashita.": "クッキングビデオを見て、どう思いましたか。",
   "Hai, shita koto ga arimasu.": "アルバイトをしたことがありますか。",
   "Ookurando de kensetsu no shigoto o shimashita.": "じゃあ、どこで、何をしましたか。",
-  "Kensetsu no shigoto wa muzukashikatta desu ga, omoshirokatta desu.": "どうでしたか。",
-  "Puroguramingu ga suki na node, enjinia ni naritai desu.": "しょうらいどんな仕事をしたいですか。それはどうしてですか。",
+  "Muzukashikute, omoshirokatta desu.": "どうでしたか。",
+  "Konpyuuta ga suki na node, enjinia ni naritai desu.": "しょうらいどんな仕事をしたいですか。それはどうしてですか。",
 };
 const finalOralQuestionTranslations = {
   "Atama ga itain desu. Sorekara, nodo ga itain desu.": "What's wrong?",
@@ -217,8 +217,8 @@ const finalOralQuestionTranslations = {
   "Kono hito wa yasashikute, ryouri ga jouzu da to omoimashita.": "What did you think of the cooking video?",
   "Hai, shita koto ga arimasu.": "Have you ever worked a part-time job?",
   "Ookurando de kensetsu no shigoto o shimashita.": "Where did you work, and what did you do?",
-  "Kensetsu no shigoto wa muzukashikatta desu ga, omoshirokatta desu.": "How was it?",
-  "Puroguramingu ga suki na node, enjinia ni naritai desu.": "What job do you want in the future, and why?",
+  "Muzukashikute, omoshirokatta desu.": "How was it?",
+  "Konpyuuta ga suki na node, enjinia ni naritai desu.": "What job do you want in the future, and why?",
 };
 const finalOralQuestionHelp = {
   "Atama ga itain desu. Sorekara, nodo ga itain desu.": {
@@ -281,11 +281,11 @@ const finalOralQuestionHelp = {
     romaji: "Jaa, doko de, nani o shimashita ka?",
     tokens: [["じゃあ", "jaa", "well then"], ["どこで", "doko de", "where"], ["何を", "nani o", "what (object)"], ["しましたか", "shimashita ka", "did you do?"]],
   },
-  "Kensetsu no shigoto wa muzukashikatta desu ga, omoshirokatta desu.": {
+  "Muzukashikute, omoshirokatta desu.": {
     romaji: "Dou deshita ka?",
     tokens: [["どう", "dou", "how"], ["でしたか", "deshita ka", "was it? (polite past question)"]],
   },
-  "Puroguramingu ga suki na node, enjinia ni naritai desu.": {
+  "Konpyuuta ga suki na node, enjinia ni naritai desu.": {
     romaji: "Shourai donna shigoto o shitai desu ka? Sore wa doushite desu ka?",
     tokens: [["しょうらい", "shourai", "in the future"], ["どんな", "donna", "what kind of"], ["仕事を", "shigoto o", "job (object)"], ["したいですか", "shitai desu ka", "do you want to do?"], ["それは", "sore wa", "as for that"], ["どうして", "doushite", "why"], ["ですか", "desu ka", "polite question ending"]],
   },
@@ -340,6 +340,45 @@ const finalOralQuestionHelp = {
     tokens: [["先生の", "sensei no", "teacher's"], ["ふるさと", "furusato", "hometown"], ["について", "ni tsuite", "about / regarding"], ["もう一つ", "mou hitotsu", "one more"], ["質問", "shitsumon", "question"], ["しましょう", "shimashou", "let's do"]],
   },
 };
+const finalOralAnswerTokens = {
+  "Atama ga itain desu. Sorekara, nodo ga itain desu.": [["あたま", "atama", "head"], ["が", "ga", "subject marker"], ["いたいんです", "itain desu", "hurts (explanatory)"], ["それから", "sorekara", "also / and then"], ["のど", "nodo", "throat"]],
+  "Ashita shiken ga arimasu ga, yasunda hou ga ii desu ka?": [["あした", "ashita", "tomorrow"], ["しけん", "shiken", "exam"], ["がありますが", "ga arimasu ga", "I have, but"], ["休んだほうが", "yasunda hou ga", "taking the day off"], ["いいですか", "ii desu ka", "would be good? / should I?"]],
+  "Sorekara, kusuri o nonda hou ga ii desu ka?": [["それから", "sorekara", "also"], ["くすりを", "kusuri o", "medicine (object)"], ["飲んだほうが", "nonda hou ga", "taking would be better"], ["いいですか", "ii desu ka", "should I?"]],
+  "Kariforunia shuu no Ookurando desu.": [["カリフォルニア州", "Kariforunia shuu", "California State"], ["の", "no", "links to Oakland"], ["オークランド", "Ookurando", "Oakland"], ["です", "desu", "is"]],
+  "Basu de ikimasu.": [["バス", "basu", "bus"], ["で", "de", "by / using"], ["行きます", "ikimasu", "go"]],
+  "Ichijikan gurai kakarimasu.": [["一時間", "ichijikan", "one hour"], ["ぐらい", "gurai", "about"], ["かかります", "kakarimasu", "takes (time)"]],
+  "Geemu o shitari, jimu ni ittari suru tsumori desu.": [["ゲームを", "geemu o", "games (object)"], ["したり", "shitari", "do things such as playing"], ["ジムに", "jimu ni", "to the gym"], ["行ったり", "ittari", "do things such as going"], ["するつもりです", "suru tsumori desu", "plan to do"]],
+  "Sensei no shusshin wa doko desu ka?": [["先生の", "sensei no", "teacher's"], ["しゅっしんは", "shusshin wa", "as for hometown"], ["どこですか", "doko desu ka", "where is it?"]],
+  "Donna tokoro desu ka?": [["どんな", "donna", "what kind of"], ["ところ", "tokoro", "place"], ["ですか", "desu ka", "is it?"]],
+  "Hai, dochira mo tabemasu.": [["はい", "hai", "yes"], ["どちらも", "dochira mo", "both"], ["食べます", "tabemasu", "eat"]],
+  "Sakana no hou ga suki desu.": [["さかなの方", "sakana no hou", "the fish option"], ["が", "ga", "preferred-item marker"], ["好きです", "suki desu", "like"]],
+  "Sensei wa sakana to niku to dochira no hou ga suki desu ka?": [["先生は", "sensei wa", "as for teacher"], ["さかなとにくと", "sakana to niku to", "fish and meat"], ["どちらの方", "dochira no hou", "which option"], ["が好きですか", "ga suki desu ka", "do you like?"]],
+  "Chirashi ga ichiban suki desu.": [["ちらし", "chirashi", "chirashi sushi"], ["が", "ga", "preferred-item marker"], ["一ばん", "ichiban", "the most"], ["好きです", "suki desu", "like"]],
+  "Sensei wa nihon ryouri no naka de nani ga ichiban suki desu ka?": [["先生は", "sensei wa", "as for teacher"], ["日本りょうりの中で", "nihon ryouri no naka de", "among Japanese dishes"], ["何が", "nani ga", "what"], ["一ばん好きですか", "ichiban suki desu ka", "do you like best?"]],
+  "Chirashi desu.": [["ちらし", "chirashi", "chirashi sushi"], ["です", "desu", "is"]],
+  "Shougakusei no toki, tabemashita.": [["小学生", "shougakusei", "elementary-school student"], ["の時", "no toki", "when I was"], ["食べました", "tabemashita", "ate"]],
+  "Amerika de tabemashita.": [["アメリカ", "Amerika", "America"], ["で", "de", "where the action happened"], ["食べました", "tabemashita", "ate"]],
+  "Iie, chiisai resutoran de tabemashita.": [["いいえ", "iie", "no"], ["小さい", "chiisai", "small"], ["レストランで", "resutoran de", "at a restaurant"], ["食べました", "tabemashita", "ate"]],
+  "Sashimi to gohan desu.": [["さしみ", "sashimi", "sashimi"], ["と", "to", "and"], ["ごはん", "gohan", "rice"], ["です", "desu", "is"]],
+  "Shinsen de, oishii to omoimashita.": [["しんせんで", "shinsen de", "fresh and"], ["おいしい", "oishii", "delicious"], ["と", "to", "thought-content marker"], ["思いました", "omoimashita", "I thought"]],
+  "Mentaiko pasuta desu.": [["めんたいこ", "mentaiko", "spicy pollock roe"], ["パスタ", "pasuta", "pasta"], ["です", "desu", "is"]],
+  "Suketoudara no tamago to supagetti desu.": [["スケトウダラの", "suketoudara no", "pollock's"], ["たまご", "tamago", "eggs / roe"], ["と", "to", "and"], ["スパゲッティ", "supagetti", "spaghetti"], ["です", "desu", "is"]],
+  "Hai, tabemashita.": [["はい", "hai", "yes"], ["食べました", "tabemashita", "ate / have eaten"]],
+  "Karakute, oishii to omoimashita.": [["からくて", "karakute", "spicy and"], ["おいしい", "oishii", "delicious"], ["と", "to", "thought-content marker"], ["思いました", "omoimashita", "I thought"]],
+  "Kono hito wa yasashikute, ryouri ga jouzu da to omoimashita.": [["この人は", "kono hito wa", "as for this person"], ["やさしくて", "yasashikute", "kind and"], ["りょうりが", "ryouri ga", "cooking"], ["じょうずだ", "jouzu da", "is skilled"], ["と思いました", "to omoimashita", "I thought"]],
+  "Hai, shita koto ga arimasu.": [
+    ["はい", "hai", "yes"], ["した", "shita", "did (past of suru)"],
+    ["こと", "koto", "experience / thing"], ["が", "ga", "marks the experience"],
+    ["あります", "arimasu", "exists / have"],
+  ],
+  "Ookurando de kensetsu no shigoto o shimashita.": [
+    ["オークランド", "Ookurando", "Oakland"], ["で", "de", "place where the action happens"],
+    ["けんせつ", "kensetsu", "construction"], ["の", "no", "links construction to work"],
+    ["仕事", "shigoto", "job / work"], ["を", "o", "object marker"], ["しました", "shimashita", "did"],
+  ],
+  "Muzukashikute, omoshirokatta desu.": [["むずかしくて", "muzukashikute", "difficult and"], ["おもしろかった", "omoshirokatta", "was interesting"], ["です", "desu", "polite ending"]],
+  "Konpyuuta ga suki na node, enjinia ni naritai desu.": [["コンピューターが", "konpyuuta ga", "computer(s) (liked thing)"], ["好きなので", "suki na node", "because I like"], ["エンジニアに", "enjinia ni", "an engineer"], ["なりたいです", "naritai desu", "want to become"]],
+};
 function configureOralParts() {
   const parts = oralLessonParts[lessonSelect.value] || [];
   oralChecks.forEach((input, index) => {
@@ -374,6 +413,7 @@ let practicedGroups = [];
 let pendingFullAnswer = null;
 let masteredSegments = new Set();
 const hintsSelect = document.querySelector("#hints");
+const japaneseAudioSelect = document.querySelector("#japanese-audio");
 const showKatakanaSelect = document.querySelector("#show-katakana");
 const startButton = document.querySelector("#start-button");
 const restartButton = document.querySelector("#restart-button");
@@ -394,6 +434,7 @@ const questionLabel = document.querySelector("#question-label");
 const promptLabel = document.querySelector("#prompt-label");
 const promptWord = document.querySelector("#prompt-word");
 const promptRomaji = document.querySelector("#prompt-romaji");
+const listenButton = document.querySelector("#listen-button");
 const result = document.querySelector("#result");
 const resultStatus = document.querySelector("#result-status");
 const correction = document.querySelector("#correction");
@@ -460,11 +501,28 @@ let hintsMode = "off";
 let hintLevel = 0;
 let hintUsedForCurrent = false;
 let fullHintUsedForCurrent = false;
+let japaneseSpeechText = "";
+
+function japaneseTextForSpeech(card, fields) {
+  // Final oral practice should play the teacher's Japanese question, not its English translation.
+  if (lessonSelect.value === "final-oral.csv" && card.question) return card.question;
+  // Other cards use their Japanese spelling where one is available.
+  return card.original || card.kana || (/[぀-ヿ㐀-鿿]/u.test(fields.prompt) ? fields.prompt : "");
+}
+
+function playJapanese() {
+  if (!japaneseSpeechText || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(japaneseSpeechText);
+  utterance.lang = "ja-JP";
+  utterance.rate = 0.85;
+  window.speechSynthesis.speak(utterance);
+}
 
 function saveSettings() {
   try {
     const settings = Object.fromEntries(
-      [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].map(select => [select.id, select.value])
+      [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, japaneseAudioSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].map(select => [select.id, select.value])
     );
     settings.grammarParts = selectedGrammarParts();
     settings.oralParts = selectedOralParts();
@@ -486,7 +544,7 @@ function restoreSettings() {
     familyChecks.forEach(input => { input.checked = Array.isArray(settings.familyTopics)
       ? familyParent.checked && settings.familyTopics.includes(input.value) : familyParent.checked; });
     syncFamilyParent();
-    [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].forEach(select => {
+    [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, japaneseAudioSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].forEach(select => {
       if ([...select.options].some(option => option.value === settings[select.id])) {
         select.value = settings[select.id];
       }
@@ -812,6 +870,8 @@ function renderCard() {
   questionLabel.textContent = fields.label;
   promptLabel.textContent = fields.instruction;
   promptWord.textContent = fields.prompt;
+  japaneseSpeechText = japaneseTextForSpeech(card, fields);
+  listenButton.hidden = japaneseAudioSelect.value !== "on" || !japaneseSpeechText || !("speechSynthesis" in window);
   const showQuestionRomaji = lessonSelect.value === "final-oral.csv" && card.question
     && showQuestionRomajiSelect.value === "yes";
   promptRomaji.hidden = !showQuestionRomaji;
@@ -954,6 +1014,19 @@ function appendQuestionTokens(section, tokens = []) {
     list.append(row);
   }
   section.append(list);
+}
+
+function finalOralAnswerTokensFor(card) {
+  if (card.answerTokens?.length) return card.answerTokens;
+  // Every final-oral answer still gets the same green breakdown UI. The grammar
+  // note supplies the word/particle meanings when this answer has no custom rows.
+  const parts = (card.grammar_note || "").split(/;\s*/)
+    .filter(part => !/^Together:/i.test(part))
+    .map(part => {
+      const [term, ...definition] = part.split(/\s*=\s*|\s+is\s+/);
+      return [term || card.romaji, term || card.romaji, definition.join(" = ") || part];
+    });
+  return parts.length ? parts : [[card.kana, card.romaji, card.meaning]];
 }
 
 function showHint() {
@@ -1223,6 +1296,7 @@ async function startLesson() {
         question: finalOralQuestions[card.romaji],
         questionTranslation: finalOralQuestionTranslations[card.romaji],
         questionRomaji: finalOralQuestionHelp[card.romaji]?.romaji,
+        answerTokens: finalOralAnswerTokens[card.romaji],
         questionHelp: finalOralQuestionHelp[card.romaji] || {
           english: finalOralQuestionTranslations[card.romaji],
         },
@@ -1449,7 +1523,7 @@ function checkAnswer(writingGrade = null) {
     resultStatus.textContent += ` · ${Number((100 * sentenceResult.correct / sentenceResult.total).toFixed(1))}%`;
   }
   correction.append(answerLine);
-  if (!correct && lessonSelect.value === "final-oral.csv" && card.questionTranslation) {
+  if (lessonSelect.value === "final-oral.csv" && card.questionTranslation) {
     const translation = document.createElement("span");
     translation.textContent = `Question in English: ${card.questionTranslation}`;
     correction.append(translation);
@@ -1469,6 +1543,22 @@ function checkAnswer(writingGrade = null) {
     }
     appendQuestionTokens(questionBreakdown, card.questionHelp?.tokens);
     correction.append(questionBreakdown);
+  }
+  if (lessonSelect.value === "final-oral.csv" && sentenceResult) {
+    const answerBreakdown = document.createElement("section");
+    answerBreakdown.className = "verb-breakdown";
+    const heading = document.createElement("h3");
+    heading.textContent = "Answer breakdown";
+    const japanese = document.createElement("p");
+    japanese.textContent = `Japanese: ${card.kana}`;
+    const english = document.createElement("p");
+    english.textContent = `English: ${card.meaning}`;
+    const note = document.createElement("p");
+    note.className = "sentence-explanation";
+    note.textContent = card.grammar_note;
+    answerBreakdown.append(heading, japanese, english, note);
+    appendQuestionTokens(answerBreakdown, finalOralAnswerTokensFor(card));
+    correction.append(answerBreakdown);
   }
   if (card.breakdown?.length) {
     const breakdown = document.createElement("section");
@@ -1537,17 +1627,7 @@ function checkAnswer(writingGrade = null) {
       correction.append(translation);
     }
     if (sentenceResult && card.grammar_note) {
-      if (lessonSelect.value === "final-oral.csv") {
-        const answerBreakdown = document.createElement("section");
-        answerBreakdown.className = "verb-breakdown";
-        const heading = document.createElement("h3");
-        heading.textContent = "Answer breakdown";
-        const note = document.createElement("p");
-        note.className = "sentence-explanation";
-        note.textContent = card.grammar_note;
-        answerBreakdown.append(heading, note);
-        correction.append(answerBreakdown);
-      } else {
+      if (lessonSelect.value !== "final-oral.csv") {
         const note = document.createElement("span");
         note.className = "sentence-explanation";
         note.textContent = card.grammar_note;
@@ -1788,6 +1868,7 @@ modeSelect.addEventListener("change", () => {
       : "A word leaves the deck after you answer it correctly this many times.";
 });
 hintButton.addEventListener("click", showHint);
+listenButton.addEventListener("click", playJapanese);
 retryButton.addEventListener("click", () => {
   if (!waitingForContinue || retryButton.hidden) return;
   redoOutcome ??= { correct: pendingCorrect, hinted: hintUsedForCurrent };
@@ -1817,7 +1898,7 @@ shuffleSelect.addEventListener("change", () => {
   } catch { /* Practice still works without storage. */ }
 });
 
-[modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].forEach(select => {
+[modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, japaneseAudioSelect, showKatakanaSelect, kanjiStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].forEach(select => {
   select.addEventListener("change", saveSettings);
 });
 document.querySelector("#history-storage-note").hidden = !staticSite;

@@ -176,6 +176,15 @@
             </select>
           </div>
           <p class="setup-help">Grammar quiz hints: clue → first letters → partial answer → full answer. Choose Hints: On, then click Hint while practicing.</p>
+
+          <div class="setup-field">
+            <label for="japanese-audio">Japanese audio</label>
+            <select id="japanese-audio" aria-label="Choose whether to show Japanese audio">
+              <option value="off" selected>Off</option>
+              <option value="on">On</option>
+            </select>
+          </div>
+          <p class="setup-help">When on, a button plays only the Japanese prompt using your browser's Japanese voice.</p>
           <p id="mode-help" class="setup-help">A word leaves the deck after you answer it correctly this many times.</p>
           <button id="start-button">Start lesson</button>
         </div>
@@ -200,6 +209,7 @@
             <span id="prompt-label">What is the romaji for</span>
             <strong id="prompt-word"></strong>
             <span id="prompt-romaji" class="prompt-romaji" hidden></span>
+            <button id="listen-button" type="button" hidden aria-label="Listen to the Japanese">🔊 Listen in Japanese</button>
           </div>
           <form id="answer-form" autocomplete="off">
             <input id="answer" type="text" aria-label="Romaji answer" placeholder="Your answer…" autocapitalize="none" autocorrect="off" enterkeyhint="done" spellcheck="false">
@@ -240,6 +250,6 @@
     <script src="/static/sentence-practice.js?v=3"></script>
     <script src="/static/handwriting.js?v=1"></script>
     <script src="/static/sentence-guide.js?v=2"></script>
-    <script src="/static/app.js?v=113"></script>
+    <script src="/static/app.js?v=121"></script>
   </body>
 </html>
