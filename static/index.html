@@ -102,7 +102,7 @@
             <select id="mode" aria-label="Choose a study mode">
               <option value="cram">Quiz cram (small batches + fading hints)</option>
               <option value="removal" selected>Flashcards with removal</option>
-              <option value="most-wrong">Most wrong cards (top 10)</option>
+              <option value="most-wrong">Most wrong cards (choose range)</option>
               <option value="fixed">Fixed loops (remove either way)</option>
               <option value="introduction">Introduction cards (new, then previous)</option>
             </select>
@@ -137,6 +137,16 @@
               <option value="crucial">Crucial words (most missed)</option>
             </select>
           </div>
+
+          <div id="wrong-range-field" class="setup-field" hidden>
+            <label for="wrong-range-start">Most-missed rank range</label>
+            <div class="range-inputs">
+              <input id="wrong-range-start" type="number" min="1" value="1" inputmode="numeric" aria-label="First most-missed rank">
+              <span>through</span>
+              <input id="wrong-range-end" type="number" min="1" value="10" inputmode="numeric" aria-label="Last most-missed rank">
+            </div>
+          </div>
+          <p id="wrong-range-help" class="setup-help" hidden>Rank 1 is the question you have missed most. For example, 1 through 10 practices your ten most-missed questions.</p>
 
           <div class="setup-field">
             <label for="loops">Correct loops</label>
@@ -243,6 +253,6 @@
     <script src="/static/sentence-practice.js?v=3"></script>
     <script src="/static/handwriting.js?v=1"></script>
     <script src="/static/sentence-guide.js?v=2"></script>
-    <script src="/static/app.js?v=125"></script>
+    <script src="/static/app.js?v=134"></script>
   </body>
 </html>

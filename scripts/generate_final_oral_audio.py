@@ -5,21 +5,31 @@ under static/audio/final-oral so the deployed site plays local files.
 """
 
 from pathlib import Path
+import re
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+import sys
+
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from app import load_cards
+
 OUTPUT = ROOT / "static" / "audio" / "final-oral"
 
-# Keep this in the same order as final-oral.csv.
-QUESTIONS = [
-    "どうしたんですか。", "あしたしけんがありますが、休んだほうがいいですか。", "それから、くすりを飲んだほうがいいですか。",
-    "しゅっしんはどこですか。", "オークランドからサンフランシスコまでどうやって行きますか。", "どのぐらいかかりますか。", "ふゆ休みは、オークランドで何をするつもりですか。", "先生のしゅっしんはどこですか。", "どんなところですか。",
-    "さかなを食べますか。にくを食べますか。", "さかなとにくとどちらの方が好きですか。", "先生はさかなとにくとどちらの方が好きですか。", "日本りょうりを食べたことがありますね。日本りょうりの中で何が一ばん好きですか。", "先生は日本りょうりの中で何が一ばん好きですか。",
-    "好きな日本りょうりは何ですか。", "それはいつはじめて食べましたか。", "どの国で食べましたか。", "お母さんが作りましたか。", "そのざいりょうは何ですか。", "それを食べて、どうでしたか。", "次に、もう一つ何をしょうかいしましたか。", "そのざいりょうは何ですか。", "それをもう食べましたか。", "それを食べて、どうでしたか。", "クッキングビデオを見て、どう思いましたか。",
-    "アルバイトをしたことがありますか。", "じゃあ、どこで、何をしましたか。", "どうでしたか。", "しょうらいどんな仕事をしたいですか。それはどうしてですか。",
-]
+def questions_in_card_order() -> list[str]:
+    """Read the same prompt mapping that the browser uses for each response."""
+    source = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
+    match = re.search(r"const finalOralQuestions = \{(.*?)\n\};", source, re.DOTALL)
+    if not match:
+        raise RuntimeError("Could not find finalOralQuestions in static/app.js")
+    prompts = dict(re.findall(r'^  "([^"]+)": "([^"]+)",$', match.group(1), re.MULTILINE))
+    cards = load_cards("final-oral.csv")
+    missing = [card["romaji"] for card in cards if card["romaji"] not in prompts]
+    if missing:
+        raise RuntimeError(f"Missing Final Oral prompts: {missing}")
+    return [prompts[card["romaji"]] for card in cards]
 
 
 def download(text: str, destination: Path) -> None:
@@ -34,7 +44,7 @@ def download(text: str, destination: Path) -> None:
 
 def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    for number, question in enumerate(QUESTIONS, start=1):
+    for number, question in enumerate(questions_in_card_order(), start=1):
         destination = OUTPUT / f"{number:02}.mp3"
         download(question, destination)
         print(destination.relative_to(ROOT))

@@ -37,6 +37,8 @@ select { border: 1px solid #c9c9c5; border-radius: 10px; padding: 9px 30px 9px 1
 .setup-card label:not(:first-child) { margin-top: 12px; }
 .setup-help { margin: 2px 0 12px; color: #777; font-size: .85rem; }
 .setup-card button { border: 0; border-radius: 12px; padding: 14px; color: #fff; background: #333; font-weight: 750; cursor: pointer; }
+.range-inputs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; color: #666; }
+.range-inputs input { width: 100%; min-width: 0; border: 1px solid #c9c9c5; border-radius: 10px; padding: 9px 12px; background: #fff; font: inherit; }
 .history-card { padding: 28px; border: 1px solid #dededb; border-radius: 22px; background: #fff; }
 .history-card h2 { margin: 10px 0 18px; font-family: Georgia, serif; font-size: 1.8rem; font-weight: 500; }
 .history-card h3 { margin: 24px 0 10px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
