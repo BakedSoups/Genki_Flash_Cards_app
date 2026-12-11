@@ -1,0 +1,23 @@
+[
+  {"romaji":"Chuutaa sesshon","japanese":"チューターセッション","kana":"チューターセッション","english":"tutoring session","kind":"katakana","topic":"part2"},
+  {"romaji":"Arekusu","japanese":"アレクス","kana":"アレクス","english":"Alex","kind":"katakana","topic":"part2"},
+
+  {"romaji":"Resutoran","japanese":"レストラン","kana":"レストラン","english":"restaurant","kind":"katakana","topic":"writing4"},
+  {"romaji":"Saabisu","japanese":"サービス","kana":"サービス","english":"service","kind":"katakana","topic":"writing4"},
+  {"romaji":"Raamen","japanese":"ラーメン","kana":"ラーメン","english":"ramen","kind":"katakana","topic":"writing4"},
+  {"romaji":"Biiru","japanese":"ビール","kana":"ビール","english":"beer","kind":"katakana","topic":"writing4"},
+  {"romaji":"Doru","japanese":"ドル","kana":"ドル","english":"dollar","kind":"katakana","topic":"writing4"},
+
+  {"romaji":"Sanfuranshisuko","japanese":"サンフランシスコ","kana":"サンフランシスコ","english":"San Francisco","kind":"katakana","topic":"writing5"},
+  {"romaji":"Ookurando","japanese":"オークランド","kana":"オークランド","english":"Oakland","kind":"katakana","topic":"writing5"},
+  {"romaji":"Basu","japanese":"バス","kana":"バス","english":"bus","kind":"katakana","topic":"writing5"},
+  {"romaji":"Kafe","japanese":"カフェ","kana":"カフェ","english":"café","kind":"katakana","topic":"writing5"},
+  {"romaji":"Koohii","japanese":"コーヒー","kana":"コーヒー","english":"coffee","kind":"katakana","topic":"writing5"},
+  {"romaji":"Geemu","japanese":"ゲーム","kana":"ゲーム","english":"game","kind":"katakana","topic":"writing5"},
+  {"romaji":"Arekusandaa Pekuzon","japanese":"アレクサンダー・ペクゾン","kana":"アレクサンダー・ペクゾン","english":"Alexander Peczon","kind":"katakana","topic":"writing5"},
+
+  {"romaji":"Baabekyuu","japanese":"バーベキュー","kana":"バーベキュー","english":"barbecue","kind":"katakana","topic":"writing6"},
+  {"romaji":"Kafe","japanese":"カフェ","kana":"カフェ","english":"café","kind":"katakana","topic":"writing6"},
+  {"romaji":"Koohii","japanese":"コーヒー","kana":"コーヒー","english":"coffee","kind":"katakana","topic":"writing6"},
+  {"romaji":"Jimu","japanese":"ジム","kana":"ジム","english":"gym","kind":"katakana","topic":"writing6"}
+]

@@ -387,7 +387,7 @@ const finalOralAnswerTokens = {
 };
 
 const writingPart2Tokens = {
-  "Tanaka-san": [["たなかさん", "Tanaka-san", "Dear Tanaka / Mr. or Ms. Tanaka"]],
+  "Tanaka-san": [["田中さん", "Tanaka-san", "Dear Tanaka / Mr. or Ms. Tanaka"]],
   "Ohayou gozaimasu.": [["おはようございます", "ohayou gozaimasu", "good morning (polite)"]],
   "Kyou wa chuutaa sesshon ni ikimasen.": [
     ["今日", "kyou", "today"], ["は", "wa", "as for (topic marker)"],
@@ -434,6 +434,10 @@ function filterGrammarParts(cards, selected) {
 const writingFinalParts = document.querySelector("#writing-final-parts");
 const writingFinalChecks = [...writingFinalParts.querySelectorAll("input")];
 const selectedWritingFinalParts = () => writingFinalChecks.filter(input => input.checked).map(input => input.value);
+const writingFinalKanjiSectionField = document.querySelector("#writing-final-kanji-section-field");
+const writingFinalKanjiSectionSelect = document.querySelector("#writing-final-kanji-section");
+const writingFinalKatakanaSectionField = document.querySelector("#writing-final-katakana-section-field");
+const writingFinalKatakanaSectionSelect = document.querySelector("#writing-final-katakana-section");
 function writingFinalSection(card) {
   if (card.topic?.startsWith("Part 2")) return "part2";
   if (card.topic?.startsWith("Writing 4")) return "restaurant";
@@ -596,7 +600,7 @@ function playJapanese() {
 function saveSettings() {
   try {
     const settings = Object.fromEntries(
-      [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, katakanaStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].map(select => [select.id, select.value])
+      [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, katakanaStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect, writingFinalKanjiSectionSelect, writingFinalKatakanaSectionSelect].map(select => [select.id, select.value])
     );
     settings.wrongRangeStart = wrongRangeStart.value;
     settings.wrongRangeEnd = wrongRangeEnd.value;
@@ -622,7 +626,7 @@ function restoreSettings() {
     familyChecks.forEach(input => { input.checked = Array.isArray(settings.familyTopics)
       ? familyParent.checked && settings.familyTopics.includes(input.value) : familyParent.checked; });
     syncFamilyParent();
-    [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, katakanaStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect].forEach(select => {
+    [modeSelect, wordSetSelect, loopsSelect, shuffleSelect, hintsSelect, showKatakanaSelect, kanjiStudyModeSelect, katakanaStudyModeSelect, oralPracticeModeSelect, showQuestionRomajiSelect, writingFinalKanjiSectionSelect, writingFinalKatakanaSectionSelect].forEach(select => {
       if ([...select.options].some(option => option.value === settings[select.id])) {
         select.value = settings[select.id];
       }
@@ -672,34 +676,48 @@ function selectLessonDirection() {
   const isKatakanaWordLesson = ["lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value);
   const isKatakanaWordMemorization = isKatakanaWordLesson && katakanaStudyModeSelect.value === "memorize";
   const isKatakanaHiraganaPractice = isKatakanaWordLesson && katakanaStudyModeSelect.value === "hiragana";
+  const isKatakanaSymbolPractice = isKatakanaWordLesson && katakanaStudyModeSelect.value === "symbols";
   kanjiStudyModeField.hidden = !kanjiDeck;
   katakanaStudyModeField.hidden = !isKatakanaWordLesson;
-  document.querySelector("#katakana-display-field").hidden = isKatakanaWordMemorization;
+  document.querySelector("#katakana-display-field").hidden = isKatakanaWordMemorization || isKatakanaSymbolPractice;
   document.querySelector("#furigana-setting").hidden = lessonSelect.value !== "lesson9-10-grammar.json";
   restoreShuffle();
   const isVocabulary = ["midterm-vocabulary.json", "lesson9-10-quiz-vocab.json"].includes(lessonSelect.value);
   const isFinalOral = lessonSelect.value === "final-oral.csv";
   const isWritingFinal = lessonSelect.value === "writing-final.csv";
+  const isWritingFinalKanji = lessonSelect.value === "writing-final-kanji.json";
+  const isWritingFinalKatakana = lessonSelect.value === "writing-final-katakana.json";
+  if (isWritingFinalKatakana) document.querySelector("#katakana-display-field").hidden = true;
   const isReview = ["lesson8-review.json", "midterm-part2.csv"].includes(lessonSelect.value);
   reviewParts.hidden = !isReview;
   writingFinalParts.hidden = !isWritingFinal;
+  writingFinalKanjiSectionField.hidden = !isWritingFinalKanji;
+  writingFinalKatakanaSectionField.hidden = !isWritingFinalKatakana;
   configureOralParts();
   oralParts.hidden = !isOralLesson(lessonSelect.value);
   oralPracticeModeField.hidden = lessonSelect.value !== "final-oral.csv";
   questionRomajiField.hidden = true;
   const previousDirection = directionSelect.value;
   directionSelect.replaceChildren(...directionOptions.filter(option =>
-    (isFinalOral ? ["oral-japanese", "oral-question-romaji", "oral-audio"].includes(option.value)
+    (isWritingFinal ? option.value === "english-romaji"
+      : isWritingFinalKanji ? option.value === "kanji-word-romaji"
+      : isWritingFinalKatakana ? option.value === "katakana-romaji"
+      : isFinalOral ? ["oral-japanese", "oral-question-romaji", "oral-audio"].includes(option.value)
       : isVocabulary ? ["english-romaji", "meaning-choice"].includes(option.value) : option.value !== "meaning-choice") &&
     (!["lesson5.csv", "lesson6.csv", "lesson7-kanji.csv", "lesson9-kanji.csv"].includes(lessonSelect.value) && !isIndividualKanji || ["kanji-romaji", "kanji-readings", "kanji-english", "english-romaji", "kana-romaji", "kanji-writing"].includes(option.value))
   ));
   directionSelect.value = [...directionSelect.options].some(option => option.value === previousDirection) ? previousDirection : "english-romaji";
-  directionSelect.disabled = ["lesson9-10-grammar.json", "midterm-oral.csv", "learn-kanji.csv", "learn-katakana.csv", "lesson7-sentences.csv", "lesson8-sentences.csv", "midterm-part2.csv", "lesson8-letter.csv", "lesson8-routine.csv", "lesson8-skills.csv", "lesson8-clothing.csv", "midterm-directions.csv", "lesson8-review.json", "lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value);
+  directionSelect.disabled = ["writing-final.csv", "writing-final-kanji.json", "writing-final-katakana.json", "lesson9-10-grammar.json", "midterm-oral.csv", "learn-kanji.csv", "learn-katakana.csv", "lesson7-sentences.csv", "lesson8-sentences.csv", "midterm-part2.csv", "lesson8-letter.csv", "lesson8-routine.csv", "lesson8-skills.csv", "lesson8-clothing.csv", "midterm-directions.csv", "lesson8-review.json", "lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value);
   if (isKatakanaWordLesson) {
     directionSelect.value = isKatakanaWordMemorization ? "katakana-romaji"
-      : isKatakanaHiraganaPractice ? "kana-romaji" : "english-romaji";
+      : isKatakanaHiraganaPractice ? "kana-romaji"
+        : isKatakanaSymbolPractice ? "katakana-romaji" : "english-romaji";
   } else if (isFinalOral) {
     directionSelect.value = "oral-japanese";
+  } else if (isWritingFinalKanji) {
+    directionSelect.value = "kanji-word-romaji";
+  } else if (isWritingFinalKatakana) {
+    directionSelect.value = "katakana-romaji";
   } else if (["lesson9-10-grammar.json", "lesson7-sentences.csv", "lesson8-sentences.csv", "midterm-part2.csv", "lesson8-letter.csv", "lesson8-routine.csv", "lesson8-skills.csv", "lesson8-clothing.csv", "midterm-directions.csv", "lesson8-review.json"].includes(lessonSelect.value) || isOralLesson(lessonSelect.value)) {
     directionSelect.value = "english-romaji";
   } else if (lessonSelect.value === "learn-kanji.csv") {
@@ -729,6 +747,10 @@ function selectLessonDirection() {
   }
   if (isKatakanaHiraganaPractice) {
     directionSelect.value = "kana-romaji";
+    directionSelect.disabled = true;
+  }
+  if (isKatakanaSymbolPractice) {
+    directionSelect.value = "katakana-romaji";
     directionSelect.disabled = true;
   }
 }
@@ -796,7 +818,7 @@ function directionFields(card) {
     return {prompt: `${card.kana.split("|").join(" · ")} (${card.meaning})`, answer: card.romaji,
       label: "Write kanji", instruction: "Draw the kanji, then compare it with the answer"};
   }
-  if (card.kind === "katakana" && lessonSelect.value !== "learn-katakana.csv") {
+  if (card.kind === "katakana" && ["lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value) && katakanaStudyModeSelect.value !== "symbols") {
     const katakanaMemorization = katakanaStudyModeSelect.value === "memorize"
       && ["lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value);
     const katakanaHiraganaPractice = katakanaStudyModeSelect.value === "hiragana"
@@ -1418,7 +1440,9 @@ async function startLesson() {
     message.textContent = "";
     lastAutoPlayedAudioCard = "";
     startButton.disabled = true;
-    const response = await fetch(lessonUrl(lessonSelect.value));
+    const katakanaSymbols = ["lesson8-1-katakana.csv", "lesson9-katakana.json", "lesson11-katakana.json"].includes(lessonSelect.value)
+      && katakanaStudyModeSelect.value === "symbols";
+    const response = await fetch(lessonUrl(katakanaSymbols ? "learn-katakana.csv" : lessonSelect.value));
     if (!response.ok) throw new Error((await response.json()).error || "Could not load lesson");
     sourceCards = await response.json();
     if (lessonSelect.value === "final-oral.csv" && oralPracticeModeSelect.value === "responses") {
@@ -1448,6 +1472,14 @@ async function startLesson() {
       const selected = selectedWritingFinalParts();
       if (!selected.length) throw new Error("Select at least one Writing Final section.");
       sourceCards = sourceCards.filter(card => selected.includes(writingFinalSection(card)));
+    }
+    if (lessonSelect.value === "writing-final-kanji.json" && writingFinalKanjiSectionSelect.value !== "all") {
+      sourceCards = sourceCards.filter(card => card.topic === writingFinalKanjiSectionSelect.value);
+      if (!sourceCards.length) throw new Error("This Writing Final kanji section has no cards.");
+    }
+    if (lessonSelect.value === "writing-final-katakana.json" && writingFinalKatakanaSectionSelect.value !== "all") {
+      sourceCards = sourceCards.filter(card => card.topic === writingFinalKatakanaSectionSelect.value);
+      if (!sourceCards.length) throw new Error("This Writing Final katakana section has no cards.");
     }
     if (isOralLesson(lessonSelect.value)) {
       const selected = selectedOralParts();
@@ -2028,6 +2060,8 @@ katakanaStudyModeSelect.addEventListener("change", () => {
   selectLessonDirection();
   renderHistory();
 });
+writingFinalKanjiSectionSelect.addEventListener("change", saveSettings);
+writingFinalKatakanaSectionSelect.addEventListener("change", saveSettings);
 directionSelect.addEventListener("change", () => {
   try {
     window.localStorage.setItem(`kotoba-cards:direction:${lessonSelect.value}`, directionSelect.value);

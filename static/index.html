@@ -34,9 +34,10 @@
           <div class="setup-field" id="katakana-study-mode-field" hidden>
             <label for="katakana-study-mode">Katakana practice</label>
             <select id="katakana-study-mode" aria-label="Choose katakana practice mode">
-              <option value="meaning">English → Romaji</option>
-              <option value="memorize">Memorize katakana words (Katakana → Romaji)</option>
-              <option value="hiragana">Check readings (Hiragana → Romaji)</option>
+              <option value="meaning">Whole words: English → Romaji</option>
+              <option value="memorize">Whole words: Katakana → Romaji</option>
+              <option value="hiragana">Whole words: Hiragana → Romaji</option>
+              <option value="symbols">Individual katakana symbols → Romaji</option>
             </select>
           </div>
 
@@ -82,11 +83,33 @@
             <legend>Choose Writing Final sections</legend>
             <label><input type="checkbox" value="part2" checked> Part 2: Tutoring-session absence email (8)</label>
             <label><input type="checkbox" value="restaurant" checked> Writing 4: Favorite Japanese restaurant · Short forms (14)</label>
-            <label><input type="checkbox" value="writing5" checked> Writing 5: Travel plan (4)</label>
-            <label><input type="checkbox" value="writing6" checked> Writing 6: Weekends (3)</label>
+            <label><input type="checkbox" value="writing5" checked> Writing 5: Travel plan (15)</label>
+            <label><input type="checkbox" value="writing6" checked> Writing 6: Weekends (15)</label>
             <div class="review-selection-actions"><button id="writing-final-all" type="button">Select all</button><button id="writing-final-none" type="button">Clear all</button></div>
             <p class="setup-help">Choose one or more sections, then start only those writing cards.</p>
           </fieldset>
+
+          <div class="setup-field" id="writing-final-kanji-section-field" hidden>
+            <label for="writing-final-kanji-section">Writing Final kanji section</label>
+            <select id="writing-final-kanji-section" aria-label="Choose a Writing Final kanji section">
+              <option value="all">All sections</option>
+              <option value="part2">Part 2: Tutoring-session email</option>
+              <option value="writing4">Writing 4: Favorite Japanese restaurant</option>
+              <option value="writing5">Writing 5: Travel plan</option>
+              <option value="writing6">Writing 6: Weekends</option>
+            </select>
+          </div>
+
+          <div class="setup-field" id="writing-final-katakana-section-field" hidden>
+            <label for="writing-final-katakana-section">Writing Final katakana section</label>
+            <select id="writing-final-katakana-section" aria-label="Choose a Writing Final katakana section">
+              <option value="all">All sections</option>
+              <option value="part2">Part 2: Tutoring-session email</option>
+              <option value="writing4">Writing 4: Favorite Japanese restaurant</option>
+              <option value="writing5">Writing 5: Travel plan</option>
+              <option value="writing6">Writing 6: Weekends</option>
+            </select>
+          </div>
 
           <fieldset id="review-parts" hidden>
             <legend>Choose review lessons</legend>
@@ -272,6 +295,6 @@
     <script src="/static/sentence-practice.js?v=3"></script>
     <script src="/static/handwriting.js?v=1"></script>
     <script src="/static/sentence-guide.js?v=2"></script>
-    <script src="/static/app.js?v=151"></script>
+    <script src="/static/app.js?v=156"></script>
   </body>
 </html>
