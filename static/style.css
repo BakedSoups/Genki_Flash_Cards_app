@@ -131,6 +131,7 @@ select { border: 1px solid #c9c9c5; border-radius: 10px; padding: 9px 30px 9px 1
 .sentence-kana > span { max-width: 190px; }
 .sentence-kana small { display: block; font-size: .8rem; font-weight: 400; line-height: 1.4; margin-top: 4px; }
 .sentence-explanation { margin-top: 12px; font-size: 1rem; line-height: 1.6; color: #444; }
+.english-equivalent { color: #4f5f56; font-size: 1.05rem; line-height: 1.55; }
 .verb-breakdown { margin-top: 18px; text-align: left; font-size: 1rem; line-height: 1.6; color: #333; overflow-wrap: anywhere; }
 .verb-breakdown h3 { margin: 0 0 10px; font-size: 1.05rem; }
 .verb-detail { padding: 14px; margin-top: 10px; border: 1px solid #dededb; border-radius: 12px; background: #f7f7f5; }
@@ -166,10 +167,10 @@ select { border: 1px solid #c9c9c5; border-radius: 10px; padding: 9px 30px 9px 1
 .guide-japanese { font-size: 1.2rem; }
 .guide-romaji { color: #555; }
 
-#review-parts, #grammar-parts { min-width: 0; margin: 12px 0; border: 1px solid #dededb; border-radius: 12px; padding: 14px; }
-#review-parts legend, #grammar-parts legend { font-weight: 700; }
-#review-parts label, #grammar-parts label { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; font-weight: 500; }
-#review-parts input, #grammar-parts input { width: 22px; height: 22px; min-height: 22px; flex-shrink: 0; accent-color: #28714a; }
+#review-parts, #grammar-parts, #writing-final-parts { min-width: 0; margin: 12px 0; border: 1px solid #dededb; border-radius: 12px; padding: 14px; }
+#review-parts legend, #grammar-parts legend, #writing-final-parts legend { font-weight: 700; }
+#review-parts label, #grammar-parts label, #writing-final-parts label { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; font-weight: 500; }
+#review-parts input, #grammar-parts input, #writing-final-parts input { width: 22px; height: 22px; min-height: 22px; flex-shrink: 0; accent-color: #28714a; }
 .review-selection-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
 
 #family-topics { margin: 0 0 12px 24px; padding: 8px 12px; border: 0; border-left: 2px solid #dededb; min-width: 0; }
@@ -215,6 +216,15 @@ select { border: 1px solid #c9c9c5; border-radius: 10px; padding: 9px 30px 9px 1
 }
 #grammar-parts .review-selection-actions button:hover { background: #efefec; }
 #grammar-parts .setup-help { margin: 0; line-height: 1.5; color: #60605d; }
+#writing-final-parts { padding: 12px; background: #f7f7f5; }
+#writing-final-parts legend { padding: 0 6px; font-size: .88rem; }
+#writing-final-parts label { padding: 10px 12px; border-radius: 9px; transition: background .15s ease; }
+#writing-final-parts label:hover { background: #ecece8; }
+#writing-final-parts label:has(input:checked) { background: #e8f1eb; }
+#writing-final-parts label + label { margin-top: 4px; }
+#writing-final-parts .review-selection-actions { gap: 8px; margin: 12px 0; }
+#writing-final-parts .review-selection-actions button { min-height: 40px; padding: 9px 14px; }
+#writing-final-parts .setup-help { margin: 0; line-height: 1.5; color: #60605d; }
 #furigana-setting { display: grid; gap: 10px; margin-top: 12px; }
 #furigana-setting label { margin: 0; }
 #furigana-setting select { font-weight: 400; }

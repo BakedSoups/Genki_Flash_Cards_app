@@ -26,8 +26,17 @@
           <div class="setup-field" id="kanji-study-mode-field" hidden>
             <label for="kanji-study-mode">Kanji practice</label>
             <select id="kanji-study-mode" aria-label="Choose kanji practice mode">
-              <option value="words">Whole words</option>
+              <option value="memorize">Memorize kanji words (Kanji → Romaji)</option>
               <option value="characters">Individual kanji</option>
+            </select>
+          </div>
+
+          <div class="setup-field" id="katakana-study-mode-field" hidden>
+            <label for="katakana-study-mode">Katakana practice</label>
+            <select id="katakana-study-mode" aria-label="Choose katakana practice mode">
+              <option value="meaning">English → Romaji</option>
+              <option value="memorize">Memorize katakana words (Katakana → Romaji)</option>
+              <option value="hiragana">Check readings (Hiragana → Romaji)</option>
             </select>
           </div>
 
@@ -67,6 +76,16 @@
             <label><input type="checkbox" value="4" checked> Part 4: Answer in Japanese (2)</label>
             <div class="review-selection-actions"><button id="grammar-all" type="button">Select all</button><button id="grammar-none" type="button">Clear all</button></div>
             <p class="setup-help">Choose one or more sections. Set Shuffle to Yes to practice the selected cards randomly, or No to follow their order.</p>
+          </fieldset>
+
+          <fieldset id="writing-final-parts" hidden>
+            <legend>Choose Writing Final sections</legend>
+            <label><input type="checkbox" value="part2" checked> Part 2: Tutoring-session absence email (8)</label>
+            <label><input type="checkbox" value="restaurant" checked> Writing 4: Favorite Japanese restaurant · Short forms (14)</label>
+            <label><input type="checkbox" value="writing5" checked> Writing 5: Travel plan (4)</label>
+            <label><input type="checkbox" value="writing6" checked> Writing 6: Weekends (3)</label>
+            <div class="review-selection-actions"><button id="writing-final-all" type="button">Select all</button><button id="writing-final-none" type="button">Clear all</button></div>
+            <p class="setup-help">Choose one or more sections, then start only those writing cards.</p>
           </fieldset>
 
           <fieldset id="review-parts" hidden>
@@ -168,7 +187,7 @@
 
           <p id="oral-order-help" class="setup-help" hidden>Oral questions follow their original order when Shuffle is No. In flashcard mode, missed or hinted answers repeat before the next question. Choose Yes for random practice.</p>
 
-          <div class="setup-field">
+          <div class="setup-field" id="katakana-display-field">
             <label for="show-katakana">Show katakana</label>
             <select id="show-katakana" aria-label="Show katakana in vocabulary questions">
               <option value="yes">Katakana and English</option>
@@ -253,6 +272,6 @@
     <script src="/static/sentence-practice.js?v=3"></script>
     <script src="/static/handwriting.js?v=1"></script>
     <script src="/static/sentence-guide.js?v=2"></script>
-    <script src="/static/app.js?v=139"></script>
+    <script src="/static/app.js?v=151"></script>
   </body>
 </html>
